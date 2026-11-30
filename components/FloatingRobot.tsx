@@ -55,6 +55,9 @@ interface FloatingRobotProps {
   // parent-side button (e.g. "View Recovery Summary") can show a real
   // loading state without needing its own separate API call.
   onProcessingChange?: (isProcessing: boolean) => void;
+  // true = no floating robot button or pop-up bubbles. Blink's panel opens
+  // only from the dashboard's own buttons (e.g. "Write reminder").
+  hideLauncher?: boolean;
 }
 
 export default function FloatingRobot({
@@ -66,7 +69,8 @@ export default function FloatingRobot({
   externalActionClientId = null,
   externalActionNonce = 0,
   onOpenAddClient,
-  onProcessingChange
+  onProcessingChange,
+  hideLauncher = false
 }: FloatingRobotProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -1666,7 +1670,7 @@ export default function FloatingRobot({
 
       {/* 1. SCROLL GUIDANCE MESSAGE BUBBLE */}
       <AnimatePresence>
-        {!isExpanded && showMessageBubble && isPro && pathname === '/dashboard' && (
+        {!hideLauncher && !isExpanded && showMessageBubble && isPro && pathname === '/dashboard' && (
           <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1730,7 +1734,7 @@ export default function FloatingRobot({
 
       {/* 2. DASHBOARD PROACTIVE RECOMMENDATION CARD */}
       <AnimatePresence>
-        {!isExpanded && isLoggedIn && recommendation && showRecommendation && pathname === '/dashboard' && isPro && (
+        {!hideLauncher && !isExpanded && isLoggedIn && recommendation && showRecommendation && pathname === '/dashboard' && isPro && (
           <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -3038,7 +3042,8 @@ export default function FloatingRobot({
     )}
   </AnimatePresence>
 
-    {/* 4. WIDGET BUTTON */}
+    {/* 4. WIDGET BUTTON (hidden on the dashboard: Blink opens from "Write reminder") */}
+    {!hideLauncher && (
     <motion.button 
       animate={{ y: [0, -5, 0] }}
       transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
@@ -3054,6 +3059,7 @@ export default function FloatingRobot({
       )}
       <div className="w-full h-full pointer-events-none" style={{ backgroundImage: "url('/anima-bot.svg')", backgroundPosition: 'center', backgroundSize: '120%', backgroundRepeat: 'no-repeat' }} suppressHydrationWarning={true} />
     </motion.button>
+    )}
    </div>
     </MotionConfig>
   );

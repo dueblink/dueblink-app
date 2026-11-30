@@ -1453,6 +1453,7 @@ export default function DashboardPage() {
         onProcessingChange={setIsRobotProcessing}
         recommendation={recommendation ? { id: recommendation.id, name: recommendation.name, amount: recommendation.amount, currency: recommendation.currency, daysOverdue: getRecommendationDaysOverdue(recommendation) } : null} 
         onOpenAddClient={() => { setClientToEdit(null); setIsModalOpen(true); }}
+        hideLauncher
       />
 
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
