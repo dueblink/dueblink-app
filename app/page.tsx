@@ -5,9 +5,9 @@ import HomeClient from './HomeClient';
 // (https://www.dueblink.com/), so Google treats every version of the
 // home page as one page. The page itself lives in HomeClient.tsx.
 export const metadata = pageMetadata({
-  title: 'Free Payment Reminder Generator for WhatsApp & Email | DueBlink',
+  title: 'DueBlink – Get Your Pending Client Payments Paid',
   description:
-    "Client hasn't paid? Get a polite payment reminder for WhatsApp or email in seconds. Free, no sign-up. Made for freelancers and small businesses in India.",
+    "DueBlink tracks who owes you, sends polite payment reminders on WhatsApp and email on time, and tells you what to do when a client goes quiet. For small service businesses in India: agencies, studios and consultants. Free to start.",
   path: '/',
 });
 
@@ -53,11 +53,12 @@ const schema = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web browser',
       description:
-        'DueBlink writes polite payment reminders for WhatsApp and email in seconds, tracks which clients still owe you, and sends automatic follow-ups on the due date, 3 days after and 7 days after. Made for freelancers and small businesses in India.',
+        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for small service businesses in India: agencies, studios and consultants.',
       featureList: [
         'AI payment reminder generator for WhatsApp and email',
         'Hindi and Hinglish payment reminder templates',
         'Client and due date tracking dashboard',
+        'Today list of who to follow up',
         'Automatic email follow-ups (due date, +3 days, +7 days)',
         'MSME late payment interest calculator',
       ],

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { Brain, X, Sparkles, BarChart3, Clock, ArrowRight, Users, ChevronRight, Zap, ArrowLeft, Loader2, Copy, Check, Download, RefreshCw, UserPlus, Mail, MessageCircle, CheckCircle2, Wallet, CalendarCheck, Flag, Hourglass, Target, Scissors, Smile, ShieldCheck, Languages, AlertTriangle, MessageSquare } from 'lucide-react';
+import { Brain, X, Sparkles, Clock, ArrowRight, Users, ChevronRight, Zap, ArrowLeft, Loader2, Copy, Check, Download, RefreshCw, UserPlus, Mail, MessageCircle, CheckCircle2, Wallet, CalendarCheck, Flag, Hourglass, Target, Scissors, Smile, ShieldCheck, Languages, AlertTriangle, MessageSquare } from 'lucide-react';
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import BlinkChat from '@/components/BlinkChat';
 import type { LucideIcon } from 'lucide-react';
@@ -2951,11 +2951,8 @@ export default function FloatingRobot({
                   <span className="text-[9px] font-bold text-[#20B8BE] bg-teal-50 px-2 py-0.5 rounded-full">Pro Active</span>
                 </div>
                 {[
-                  { name: 'Generate Follow-up', id: 'recommend', icon: <Sparkles size={13}/>, desc: 'Generate an AI Email & WhatsApp follow-up' },
-                  { name: "Today's Priorities", id: 'priorities', icon: <Brain size={13}/>, desc: 'See who needs your attention today' },
-                  { name: 'Outstanding Summary', id: 'summarize', icon: <BarChart3 size={13}/>, desc: 'Analyze your outstanding payments' },
+                  { name: 'Generate Follow-up', id: 'recommend', icon: <Sparkles size={13}/>, desc: 'Email and WhatsApp follow-up for the right stage' },
                   { name: 'Rewrite Reminder', id: 'rewrite', icon: <Clock size={13}/>, desc: 'Rewrite your reminder professionally' },
-                  { name: 'Find Overdue Clients', id: 'overdue', icon: <Users size={13}/>, desc: 'Find clients with overdue payments' },
                 ].map((act, index) => (
                   <motion.button 
                     key={act.id}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, Link2, CheckCircle2, Sparkles, Loader2, ArrowRight, Languages, Gavel } from 'lucide-react';
+import { X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, Link2, CheckCircle2, Sparkles, Loader2, ArrowRight, Languages, Gavel, ChevronDown } from 'lucide-react';
 import { addDoc, collection, serverTimestamp, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -48,6 +48,9 @@ export default function AddClientModal({
   });
   // Final reminder extra: the freelancer is Udyam (MSME) registered.
   const [msmeRegistered, setMsmeRegistered] = useState(false);
+  // "More options" section: closed for new clients, open when editing
+  // a client that already has any of those details.
+  const [showMore, setShowMore] = useState(false);
 
   const [errors, setErrors] = useState({
     name: '',
@@ -84,10 +87,12 @@ export default function AddClientModal({
       });
       setAutomatedReminders(clientToEdit.automatedReminders || false);
       setMsmeRegistered(clientToEdit.msmeRegistered === true);
+      setShowMore(Boolean(clientToEdit.company || clientToEdit.paymentLink || clientToEdit.lateFee || clientToEdit.msmeRegistered));
     } else {
       setFormData({ name: '', company: '', email: '', whatsapp: '', amount: '', dueDate: '', workDescription: '', paymentLink: '', language: 'english', currency: guessDefaultCurrency(), lateFee: '' });
       setAutomatedReminders(false);
       setMsmeRegistered(false);
+      setShowMore(false);
     }
     setErrors({ name: '', email: '', amount: '', dueDate: '' });
     setShowProNotice(false);
@@ -348,7 +353,7 @@ export default function AddClientModal({
                     placeholder="John Doe" 
                     value={formData.name} 
                     onChange={(e) => handleChange('name', e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(e, companyInputRef)}
+                    onKeyDown={(e) => handleKeyDown(e, emailInputRef)}
                     suppressHydrationWarning={true}
                   />
                 </div>
@@ -366,32 +371,6 @@ export default function AddClientModal({
                     </motion.p>
                   )}
                 </AnimatePresence>
-              </motion.div>
-
-              {/* Company */}
-              <motion.div 
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: 0.06 }}
-                className="space-y-1.5" 
-                suppressHydrationWarning={true}
-              >
-                <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase flex justify-between" suppressHydrationWarning={true}>
-                  <span>Company <span className="text-slate-400 font-normal lowercase">(Optional)</span></span>
-                </label>
-                <div className="relative flex items-center" suppressHydrationWarning={true}>
-                  <Building className="absolute left-2.5 sm:left-3 text-slate-400" size={16} suppressHydrationWarning={true} />
-                  <input 
-                    ref={companyInputRef}
-                    type="text" 
-                    className="w-full pl-9 pr-3 py-2.5 sm:pl-10 sm:pr-4 sm:py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition" 
-                    placeholder="ABC Agency" 
-                    value={formData.company} 
-                    onChange={(e) => handleChange('company', e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(e, emailInputRef)}
-                    suppressHydrationWarning={true}
-                  />
-                </div>
               </motion.div>
 
               {/* Client Email */}
@@ -618,6 +597,84 @@ export default function AddClientModal({
                 </p>
               </motion.div>
 
+              {/* Reminder Language */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: 0.22 }}
+                className="space-y-1.5"
+                suppressHydrationWarning={true}
+              >
+                <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5" suppressHydrationWarning={true}>
+                  <Languages size={13} className="text-slate-400" /> Reminder Language
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="Reminder language">
+                  {REMINDER_LANGUAGES.map((lang) => {
+                    const active = formData.language === lang.id;
+                    return (
+                      <button
+                        key={lang.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setFormData(prev => ({ ...prev, language: lang.id }))}
+                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors ${
+                          active
+                            ? 'border-[#245B92] bg-[#245B92]/5 text-[#245B92]'
+                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {lang.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[10px] text-slate-400 pl-1">
+                  Reminders to this client (AI, automatic and tap-to-send) are written in this language.
+                </p>
+              </motion.div>
+
+              {/* More options — company, payment link, late fee and MSME.
+                  Hidden at first so the form stays short. */}
+              <div className="rounded-2xl border border-slate-200" suppressHydrationWarning={true}>
+                <button
+                  type="button"
+                  onClick={() => setShowMore(prev => !prev)}
+                  aria-expanded={showMore}
+                  className="w-full flex items-center justify-between px-3 sm:px-4 py-3 text-[11px] sm:text-xs font-bold text-slate-500 uppercase cursor-pointer"
+                  suppressHydrationWarning={true}
+                >
+                  <span>More options <span className="text-slate-400 font-normal lowercase">(company, payment link, late fee)</span></span>
+                  <ChevronDown size={16} className={`text-slate-400 transition-transform ${showMore ? 'rotate-180' : ''}`} />
+                </button>
+                {showMore && (
+                  <div className="px-3 sm:px-4 pb-4 space-y-3 sm:space-y-4" suppressHydrationWarning={true}>
+              {/* Company */}
+              <motion.div 
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: 0.06 }}
+                className="space-y-1.5" 
+                suppressHydrationWarning={true}
+              >
+                <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase flex justify-between" suppressHydrationWarning={true}>
+                  <span>Company <span className="text-slate-400 font-normal lowercase">(Optional)</span></span>
+                </label>
+                <div className="relative flex items-center" suppressHydrationWarning={true}>
+                  <Building className="absolute left-2.5 sm:left-3 text-slate-400" size={16} suppressHydrationWarning={true} />
+                  <input 
+                    ref={companyInputRef}
+                    type="text" 
+                    className="w-full pl-9 pr-3 py-2.5 sm:pl-10 sm:pr-4 sm:py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition" 
+                    placeholder="ABC Agency" 
+                    value={formData.company} 
+                    onChange={(e) => handleChange('company', e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, emailInputRef)}
+                    suppressHydrationWarning={true}
+                  />
+                </div>
+              </motion.div>
+
               {/* Payment Link */}
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -656,43 +713,6 @@ export default function AddClientModal({
 
                 <p className="text-[10px] text-slate-400 pl-1">
                   Add a payment link if you want clients to pay directly from the reminder email.
-                </p>
-              </motion.div>
-
-              {/* Reminder Language */}
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: 0.22 }}
-                className="space-y-1.5"
-                suppressHydrationWarning={true}
-              >
-                <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase flex items-center gap-1.5" suppressHydrationWarning={true}>
-                  <Languages size={13} className="text-slate-400" /> Reminder Language
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="Reminder language">
-                  {REMINDER_LANGUAGES.map((lang) => {
-                    const active = formData.language === lang.id;
-                    return (
-                      <button
-                        key={lang.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setFormData(prev => ({ ...prev, language: lang.id }))}
-                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors ${
-                          active
-                            ? 'border-[#245B92] bg-[#245B92]/5 text-[#245B92]'
-                            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="text-[10px] text-slate-400 pl-1">
-                  Reminders to this client (AI, automatic and tap-to-send) are written in this language.
                 </p>
               </motion.div>
 
@@ -758,6 +778,10 @@ export default function AddClientModal({
 
                 <p className="text-[10px] text-slate-400">Not legal advice.</p>
               </motion.div>
+
+                  </div>
+                )}
+              </div>
 
               {/* Automated Email Reminders */}
               <motion.div

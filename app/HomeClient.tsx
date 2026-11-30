@@ -8,17 +8,14 @@ import {
   Layers, Users, TrendingUp, Check, Sparkles, Clock, X, Hourglass, CalendarClock,
   Mail, MessageCircle, RefreshCw, Send, Copy, AlertTriangle, Brain, FileSpreadsheet, FileText,
   Target, Clipboard, Zap, Briefcase, HelpCircle, ChevronDown, Activity, Bot, CheckCircle2, ArrowRight, Menu, BarChart3, ChevronRight, ChevronLeft, CheckCircle,
-  Languages, Globe, Smartphone, Laptop, Building2, Camera, GraduationCap, Store
+  Languages, Laptop, Building2, Camera, Megaphone, Ruler
 } from 'lucide-react';
 // IMPORT FIREBASE
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import SiteFooter from '@/components/SiteFooter';
 import { doc, getDoc, updateDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
-import FloatingRobot from '@/components/FloatingRobot';
-import FestiveDecor from '@/components/FestiveDecor';
 import { getSeasonalPricing, NORMAL_PRICES, EARLY_OFFER } from '@/lib/seasonalPricing';
-import { getSeasonalEvent } from '@/lib/seasonalEvents';
 import { REMINDER_LANGUAGES } from '@/lib/reminderRules';
 import { track } from '@/lib/track';
 
@@ -32,7 +29,7 @@ const COMPARISON_ROWS = [
   { label: "Remembers every reminder you sent", us: "Yes", tools: "For their own invoices", gpt: "You have to tell it each time" },
   { label: "Tells you who to chase today, and how firmly", us: "Yes", tools: "Not usually", gpt: "No" },
   { label: "Writes the email and WhatsApp message", us: "Yes", tools: "Mostly fixed templates", gpt: "Yes" },
-  { label: "Simple, built for one person", us: "Yes", tools: "Built for full invoicing and accounting", gpt: "A general chat tool" },
+  { label: "Simple, nothing new to learn", us: "Yes", tools: "Built for full invoicing and accounting", gpt: "A general chat tool" },
 ];
 
 function stripToDigits(val: string): string {
@@ -139,17 +136,6 @@ export default function LandingPage() {
     if (user) router.prefetch('/dashboard');
   }, [user, router]);
 
-  // Festival greeting above the problem badge.
-  // Visitors in India see every festival; visitors outside India
-  // see only Christmas.
-  const [festivalType, setFestivalType] = useState<string | null>(null);
-  useEffect(() => {
-    setFestivalType(getSeasonalEvent()?.type ?? null);
-  }, []);
-  const GLOBAL_FESTIVALS = ['christmas'];
-  const showFestivalGreeting =
-    !!festivalType && (isIndia || GLOBAL_FESTIVALS.includes(festivalType));
-
   useEffect(() => {
     const detectCountry = async () => {
       try {
@@ -214,30 +200,12 @@ export default function LandingPage() {
 
   const showEarlyOffer = isIndia && !!earlyOffer?.eligible && !isPro;
 
-  // Top strip: the early offer first; otherwise a running festival offer
-  // (not the founder's birthday one). Never for Pro users or outside India.
+  // Top strip: the early offer only. Never for Pro users or outside India.
   // Only for signed-in users: first-time visitors see the free tool first,
   // not a price, so they don't leave before trying it. Prices are still in
   // the Pricing section and on the Pricing page.
   const showEarlyStrip = !!user && showEarlyOffer && !!earlyOffer && earlyOffer.spotsLeft > 0;
-  const FESTIVAL_STRIP_EMOJI: Record<string, string> = {
-    'diwali': '🪔',
-    'holi': '🎨',
-    'eid-al-fitr': '🌙',
-    'eid-al-adha': '🌙',
-    'christmas': '🎄',
-    'independence-day': '🇮🇳',
-    'republic-day': '🇮🇳',
-  };
-  const festivalStripOffer =
-    !!user && !showEarlyStrip && isIndia && !isPro && earlyOffer !== null &&
-    seasonalPricing && seasonalPricing.id !== 'founders-birthday'
-      ? seasonalPricing
-      : null;
-  const festivalStripEnds = festivalStripOffer
-    ? new Date(`${festivalStripOffer.end}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-    : '';
-  const showOfferStrip = showEarlyStrip || !!festivalStripOffer;
+  const showOfferStrip = showEarlyStrip;
 
   // Sync pro status from localStorage and event listeners
   useEffect(() => {
@@ -366,7 +334,7 @@ export default function LandingPage() {
   const resultLoadingPhases = [
     { icon: Mail, label: 'Drafting your email…', sub: 'Finding the right subject line and opening.' },
     { icon: MessageCircle, label: 'Writing the WhatsApp message…', sub: 'Keeping it warm and conversational.' },
-    { icon: Send, label: 'Trimming down the SMS…', sub: 'Short, sharp, under 160 characters.' },
+    { icon: Send, label: 'Checking the details…', sub: 'Amount, work and due date, exactly as you typed them.' },
   ];
 
   // Micro-interaction state: which field is focused (label lift + focus
@@ -933,24 +901,6 @@ export default function LandingPage() {
         </button>
       )}
 
-      {/* --- FESTIVAL OFFER STRIP (when no early offer is showing) --- */}
-      {festivalStripOffer && (
-        <button
-          type="button"
-          onClick={() => scrollToSection('pricing')}
-          className="w-full h-9 px-4 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#245B92] to-[#20B8BE] text-white text-xs sm:text-sm cursor-pointer hover:opacity-95 transition"
-          suppressHydrationWarning={true}
-        >
-          <span aria-hidden="true">{FESTIVAL_STRIP_EMOJI[festivalStripOffer.id] || '🎉'}</span>
-          <span className="truncate">
-            <span className="font-bold">{festivalStripOffer.name}:</span> Pro at ₹{festivalStripOffer.monthlyPrice}/month
-            <span className="hidden sm:inline"> · ends {festivalStripEnds}</span>
-            <span className="sm:hidden"> · till {festivalStripEnds}</span>
-          </span>
-          <span className="font-bold underline underline-offset-2 whitespace-nowrap">Claim →</span>
-        </button>
-      )}
-
       {/* --- GLOBAL STICKY HEADER BAR WITH FEATURES, FAQ, CONTACT, PRICING & INDEPENDENT ACTIVE INDICATORS --- */}
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
       <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
@@ -1179,15 +1129,12 @@ export default function LandingPage() {
   className={`relative overflow-hidden bg-white pt-12 sm:pt-16 pb-10 sm:pb-12 border-b border-slate-50 px-4 ${showOfferStrip ? 'min-h-[calc(100svh-10.25rem)]' : 'min-h-[calc(100svh-8rem)]'} sm:portrait:min-h-0 flex flex-col justify-center`}
   suppressHydrationWarning={true}
 >
-  {/* FESTIVE DECOR — lights, colours, lanterns or snow, only during a festival */}
-  {showFestivalGreeting && festivalType && <FestiveDecor type={festivalType} />}
-
   <div
     className="relative z-10 w-full max-w-4xl mx-auto text-center space-y-6 sm:space-y-8"
     suppressHydrationWarning={true}
   >
 
-    {/* PROBLEM BADGE (changes every 3s; always shown — festivals only add decorations) */}
+    {/* PROBLEM BADGE (changes every 3s) */}
     {true && (
     <motion.div
       variants={{ hidden: { opacity: 0, y: 8 }, visible: { opacity: 1, y: 0 } }}
@@ -1273,9 +1220,9 @@ export default function LandingPage() {
       className="text-[15px] sm:text-xl text-[#475569] font-medium max-w-xl mx-auto leading-relaxed px-2"
       suppressHydrationWarning={true}
     >
-      DueBlink remembers every follow-up you&apos;ve sent and tells you the next step.
+      DueBlink tracks who owes you, follows up on time, and tells you what to do when a client goes quiet.
       <br className="hidden sm:block" />
-      {" "}Works with invoices you already send.
+      {" "}For small service businesses in India: agencies, studios, consultants.
     </motion.p>
 
     {/* CTA */}
@@ -1291,7 +1238,7 @@ export default function LandingPage() {
         onClick={() =>
           (isPro || user)
             ? router.push("/dashboard")
-            : handleScrollToGenerator()
+            : router.push("/create-account")
         }
         style={{
           background: "linear-gradient(to right, #245B92, #20B8BE)",
@@ -1310,9 +1257,21 @@ export default function LandingPage() {
         ) : user ? (
           "Open Dashboard"
         ) : (
-          "Generate a free reminder"
+          "Start tracking my payments"
         )}
       </motion.button>
+
+      {/* Secondary: try the reminder writer first, without an account */}
+      {!user && (
+        <button
+          type="button"
+          onClick={handleScrollToGenerator}
+          className="text-sm font-bold text-[#245B92] hover:text-[#20B8BE] underline underline-offset-4 transition cursor-pointer"
+          suppressHydrationWarning={true}
+        >
+          or try writing one reminder free
+        </button>
+      )}
 
       {/* TRUST POINTS */}
       {!user && (
@@ -1339,7 +1298,7 @@ export default function LandingPage() {
               className="h-1.5 w-1.5 rounded-full bg-[#2BB6A8]"
               suppressHydrationWarning={true}
             />
-            5 Free AI Reminders
+            Free to Start
           </span>
 
           <span
@@ -1435,6 +1394,408 @@ export default function LandingPage() {
   </div>
 </motion.section>
 
+    {/* --- SECTION 2: EXPLAINER PAIN POINTS WITH PREMIUM ANIMATION --- */}
+<motion.section 
+  id="late-payments"
+  initial={{ opacity: 0, y: 15 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  viewport={{ once: true, margin: "-50px" }}
+  transition={{ duration: 0.3, ease: "easeOut" }}
+  className="bg-white py-16 sm:py-20 border-b border-slate-100 px-4"
+  suppressHydrationWarning={true}
+>
+  <div className="max-w-4xl mx-auto text-center space-y-8 sm:space-y-10" suppressHydrationWarning={true}>
+     
+    <div className="space-y-3" suppressHydrationWarning={true}>
+      <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" suppressHydrationWarning={true} />
+
+      <h2
+        className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight"
+        suppressHydrationWarning={true}
+      >
+        Late Payments{' '}
+        <span
+          className="bg-gradient-to-r from-red-600 to-amber-600 bg-clip-text text-transparent"
+          suppressHydrationWarning={true}
+        >
+          Kill Cash Flow.
+        </span>
+      </h2>
+
+      <p className="text-sm sm:text-base text-slate-500 font-medium max-w-2xl mx-auto px-2" suppressHydrationWarning={true}>
+        You finished the work. You delivered the project. You sent the invoice. Now you're wondering...
+      </p>
+    </div>
+
+    <div
+      className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto text-left"
+      suppressHydrationWarning={true}
+    >
+      {[
+        "Did I already follow up?", 
+        "Which clients haven't paid?", 
+        "How much am I still owed?", 
+        "What should I do next?"
+      ].map((question, qIdx) => (
+        <div
+          key={qIdx}
+          className="flex items-center gap-3.5 bg-white border border-slate-200/85 rounded-2xl p-4 shadow-3xs transition hover:border-amber-300 hover:shadow-xs group"
+          suppressHydrationWarning={true}
+        >
+          <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-100/60 transition" suppressHydrationWarning={true}>
+            <AlertTriangle className="w-4 h-4" suppressHydrationWarning={true} />
+          </div>
+          <span className="text-sm font-semibold text-slate-700 tracking-wide" suppressHydrationWarning={true}>{question}</span>
+        </div>
+      ))}
+    </div>
+
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.99 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.3, delay: 0.1 }}
+      className="max-w-3xl mx-auto border border-slate-100 rounded-3xl p-6 sm:p-8 bg-slate-50/40 space-y-6"
+      suppressHydrationWarning={true}
+    >
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest" suppressHydrationWarning={true}>
+        Most Agencies and Studios Manage This With:
+      </p>
+         
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" suppressHydrationWarning={true}>
+        {["Excel", "WhatsApp", "Email", "Memory"].map((tool, i) => (
+          <motion.span 
+            key={tool}
+            whileHover={{ scale: 1.02 }}
+            className="px-4 py-2 bg-white border border-slate-200 rounded-xl shadow-3xs text-xs font-bold text-slate-600 flex items-center gap-2 cursor-default"
+            suppressHydrationWarning={true}
+          >
+            {i === 0 && <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
+            {i === 1 && <MessageCircle className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
+            {i === 2 && <Mail className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
+            {i === 3 && <Brain className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
+            {tool}
+          </motion.span>
+        ))}
+      </div>
+         
+      <div className="space-y-3 pt-4 text-sm font-semibold text-slate-600 border-t border-slate-200/60 max-w-xl mx-auto" suppressHydrationWarning={true}>
+        <p className="text-slate-700 font-medium" suppressHydrationWarning={true}>
+          Small follow-up mistakes become big cash flow problems.
+        </p>
+        <p className="text-[#0F172A] font-medium leading-relaxed" suppressHydrationWarning={true}>
+          DueBlink keeps every payment organized, every reminder on time, and every client accounted for.
+        </p>
+      </div>
+    </motion.div>
+      
+  </div>
+</motion.section>
+
+
+    {/* --- SECTION 8: HOW IT WORKS --- */}
+    <motion.section 
+    id="how-it-works"
+    initial={{ opacity: 0, y: 15 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-50px" }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="bg-slate-50/60 py-20 sm:py-24 border-b border-slate-100 px-4"
+    suppressHydrationWarning={true}
+    >
+    <div className="max-w-6xl mx-auto text-center space-y-20 sm:space-y-24" suppressHydrationWarning={true}>
+        
+      <div className="space-y-12" suppressHydrationWarning={true}>
+        <div className="space-y-2" suppressHydrationWarning={true}>
+          <Zap className="w-10 h-10 text-[#20B8BE] mx-auto fill-[#20B8BE]" suppressHydrationWarning={true} />
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>How It Works</h2>
+          <p className="text-sm sm:text-base text-slate-400 font-medium" suppressHydrationWarning={true}>Three simple steps from invoice to paid.</p>
+        </div>
+
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={{
+          visible: { transition: { staggerChildren: 0.05 } }
+        }}
+          className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto pt-2"
+          suppressHydrationWarning={true}
+        >
+          {[
+        { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
+        { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by WhatsApp or email in one tap." },
+        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "It remembers every follow-up, gets firmer when a client goes quiet, and you mark it paid in one click." }
+          ].map((item, idx) => (
+        <motion.div 
+          key={idx}
+          variants={{
+            hidden: { opacity: 0, y: 10 },
+            visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
+          }}
+          whileHover={{ y: -2 }}
+          className="bg-white border border-slate-100 p-8 rounded-3xl shadow-3xs text-center flex flex-col items-center space-y-4 hover:border-blue-100 transition-all duration-150"
+          suppressHydrationWarning={true}
+        >
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 shadow-3xs" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} suppressHydrationWarning={true}>
+            {item.icon}
+          </div>
+          <div className="text-[11px] font-black text-slate-400 tracking-widest uppercase" suppressHydrationWarning={true}>{item.step}</div>
+          <h4 className="text-base sm:text-lg font-black text-[#0F172A] uppercase" suppressHydrationWarning={true}>{item.label}</h4>
+          <p className="text-sm text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{item.desc}</p>
+        </motion.div>
+          ))}
+        </motion.div>
+
+        <div className="pt-2 text-center px-4" suppressHydrationWarning={true}>
+          <span className="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-200/60 px-4 py-2 rounded-full uppercase tracking-wider shadow-3xs inline-block">
+        ⚡ Takes less than 2 minutes to send your first reminder.
+          </span>
+
+        </div>
+      </div>
+  </div>
+  </motion.section>
+
+    {/* --- SECTION 4: WORKSPACE DASHBOARD VIEW WITH ANIMATION --- */}
+    <motion.section 
+    id="dashboard-preview"
+    initial={{ opacity: 0 }}
+    whileInView={{ opacity: 1 }}
+    viewport={{ once: true, margin: "-50px" }}
+    transition={{ duration: 0.3 }}
+    className="bg-slate-50/40 py-16 sm:py-20 border-b border-slate-100 px-4"
+    suppressHydrationWarning={true}
+    >
+    <div className="max-w-6xl mx-auto text-center space-y-10" suppressHydrationWarning={true}>
+      <div className="space-y-2" suppressHydrationWarning={true}>
+        <BarChart3 className="w-8 h-8 text-[#245B92] mx-auto mb-1" suppressHydrationWarning={true} />
+        <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Everything You Need to Recover Payments</h2>
+        <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl mx-auto px-2" suppressHydrationWarning={true}>Track clients, generate reminders, monitor payments, and recover money faster—all from one dashboard.</p>
+      </div>
+
+      <div className="max-w-5xl mx-auto space-y-6" suppressHydrationWarning={true}>
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={{
+          visible: { transition: { staggerChildren: 0.05 } }
+          }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left"
+          suppressHydrationWarning={true}
+      >
+          {[
+        { label: "Total Outstanding", val: "₹40,000", note: "Across 2 invoices.", border: "#245B92", color: "#0F172A", icon: <Layers className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> },
+        { label: "Overdue", val: "₹25,000", note: "1 overdue invoice.", border: "#20B8BE", color: "#0F172A", icon: <AlertTriangle className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> },
+        { label: "Recovered This Month", val: "₹45,000", note: "1 invoice paid.", border: "#2BB6A8", color: "#2BB6A8", icon: <TrendingUp className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> }
+          ].map((stat, i) => (
+        <motion.div 
+          key={i}
+          variants={{
+            hidden: { opacity: 0, y: 10 },
+            visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
+          }}
+          style={{ borderTop: `4px solid ${stat.border}` }} 
+          className="bg-white border-x border-b border-slate-200/80 rounded-2xl p-6 shadow-3xs"
+          suppressHydrationWarning={true}
+      >
+          <div className="flex items-center gap-2 text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1" suppressHydrationWarning={true}>
+            {stat.icon} {stat.label}
+          </div>
+          <p className="text-3xl font-black tracking-tight" style={{ color: stat.color }} suppressHydrationWarning={true}>{stat.val}</p>
+          <p className="text-xs font-medium text-slate-500 mt-1" suppressHydrationWarning={true}>{stat.note}</p>
+        </motion.div>
+          ))}
+      </motion.div>
+
+        <motion.div 
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
+          className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-3xs text-left overflow-x-auto"
+          suppressHydrationWarning={true}
+      >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4" suppressHydrationWarning={true}>
+        <h3 className="text-sm font-bold text-slate-800 tracking-tight" suppressHydrationWarning={true}>Client List</h3>
+        <motion.button 
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => user ? router.push('/dashboard') : handleScrollToGenerator()} 
+          style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }} 
+          className="text-xs font-bold text-white px-3.5 py-2 rounded-lg flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer shadow-3xs"
+          suppressHydrationWarning={true}
+      >
+          <Sparkles className="w-3.5 h-3.5" suppressHydrationWarning={true} /> 
+          <span>Open Dashboard</span>
+        </motion.button>
+        </div>
+             
+        {/* Same client cards as the real dashboard */}
+        <div className="space-y-3 min-w-[260px]" suppressHydrationWarning={true}>
+        {[
+          { name: "ABC Agency", status: "Pending", badge: "bg-amber-50 text-amber-600", auto: true, info: "₹15,000 · First reminder · Due in 5 days" },
+          { name: "Growthify Solutions", status: "Overdue", badge: "bg-rose-50 text-rose-600", auto: true, info: "₹25,000 · Follow-up · Last reminder 3 days ago" },
+          { name: "BrightLabs", status: "Paid", badge: "bg-emerald-50 text-emerald-600", auto: false, info: "₹45,000 · Paid this month" }
+        ].map((client, cIdx) => (
+          <div key={cIdx} className="p-4 sm:p-5 border border-slate-100 bg-slate-50/50 rounded-2xl space-y-1" suppressHydrationWarning={true}>
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap" suppressHydrationWarning={true}>
+              <p className="font-bold text-sm sm:text-base text-slate-900" suppressHydrationWarning={true}>{client.name}</p>
+              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${client.badge}`} suppressHydrationWarning={true}>{client.status}</span>
+              {client.auto && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F8F8] text-[#159A9F]" suppressHydrationWarning={true}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#20B8BE]" /> Auto Reminder ON
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600 font-medium" suppressHydrationWarning={true}>{client.info}</p>
+          </div>
+        ))}
+        </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 text-center text-xs font-bold text-slate-500" suppressHydrationWarning={true}>
+        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No spreadsheets.</div>
+        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No confusion.</div>
+        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No forgotten follow-ups.</div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-left" suppressHydrationWarning={true}>
+        {[
+          { title: "Automatic reminders (Pro)", desc: "Sent on the due date, day 3 and day 7.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Paid in one click (Pro)", desc: "Mark a payment as paid straight from your email.", icon: <CheckCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Hindi, Marathi & Hinglish", desc: "Reminders in your client's language, or in English.", icon: <Languages className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Today list", desc: "Who to follow up today, and how firmly.", icon: <CalendarClock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "When clients go quiet", desc: "A clear plan: call, split the payment, or send a final notice.", icon: <Hourglass className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
+        ].map((point, pIdx) => (
+          <div key={pIdx} className="bg-white border border-slate-200/60 rounded-xl p-4 flex items-start gap-3" suppressHydrationWarning={true}>
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#245B92]/10" suppressHydrationWarning={true}>{point.icon}</div>
+            <div className="space-y-0.5" suppressHydrationWarning={true}>
+              <p className="text-sm font-bold text-[#0F172A]" suppressHydrationWarning={true}>{point.title}</p>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{point.desc}</p>
+            </div>
+          </div>
+        ))}
+            </div>
+        </motion.div>
+      </div>
+  </div>
+  </motion.section>
+
+    {/* --- SECTION 7: REAL REMINDER EXAMPLES WITH PREMIUM ANIMATION --- */}
+    <motion.section 
+    id="reminder-examples"
+    initial={{ opacity: 0, y: 15 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-50px" }}
+    transition={{ duration: 0.3, ease: "easeOut" }}
+    className="bg-[#FAFBFD] py-16 sm:py-20 border-b border-slate-100 px-4"
+    suppressHydrationWarning={true}
+    >
+    <div className="max-w-6xl mx-auto text-center space-y-10 sm:space-y-12" suppressHydrationWarning={true}>
+      <div className="space-y-2.5" suppressHydrationWarning={true}>
+        <div className="flex justify-center select-none" suppressHydrationWarning={true}><Clipboard className="w-10 h-10 text-slate-600" suppressHydrationWarning={true} /></div>
+        <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Real Reminder Examples</h2>
+        <p className="text-sm text-slate-500 font-medium px-2" suppressHydrationWarning={true}>Each follow-up gets a little firmer, in English, Hinglish, Hindi or Marathi.</p>
+      </div>
+
+      <motion.div 
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-50px" }}
+        variants={{
+          visible: { transition: { staggerChildren: 0.05 } }
+        }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left max-w-5xl mx-auto"
+       suppressHydrationWarning={true}
+      >
+      {/* CARD 1: GENTLE */}
+      <motion.div 
+        variants={{
+          hidden: { opacity: 0, y: 10 },
+          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
+        }}
+        whileHover={{ y: -2 }}
+        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
+        suppressHydrationWarning={true}
+      >
+        <div style={{ height: '4px', background: '#2BB6A8' }} suppressHydrationWarning={true} />
+        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
+          <div suppressHydrationWarning={true}>
+            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
+              <span className="text-[10px] font-bold text-[#147D75] bg-[#E6F7F5] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Friendly</span>
+              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>Due today · Email</span>
+            </div>
+            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Rahul Mehta</h4>
+            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
+              <p suppressHydrationWarning={true}>Hi Rahul,</p>
+              <p suppressHydrationWarning={true}>Quick reminder that the ₹25,000 payment for the website design is due today.</p>
+              <p suppressHydrationWarning={true}>You can pay using the link below. Thanks!</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* CARD 2: PROFESSIONAL */}
+      <motion.div 
+        variants={{
+          hidden: { opacity: 0, y: 10 },
+          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
+        }}
+        whileHover={{ y: -2 }}
+        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
+        suppressHydrationWarning={true}
+      >
+        <div style={{ height: '4px', background: '#245B92' }} suppressHydrationWarning={true} />
+        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
+          <div suppressHydrationWarning={true}>
+            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
+              <span className="text-[10px] font-bold text-[#1E4A75] bg-[#EEF4FA] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Follow-up</span>
+              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>3 days overdue · WhatsApp</span>
+            </div>
+            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Priya Sharma <span className="text-xs font-bold text-slate-500">(Hinglish)</span></h4>
+            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
+              <p suppressHydrationWarning={true}>Hi Priya,</p>
+              <p suppressHydrationWarning={true}>Social media ka ₹18,500 payment 3 din se pending hai.</p>
+              <p suppressHydrationWarning={true}>Payment kab tak ho payega? Ek date bata dijiye, thanks!</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* CARD 3: FIRM */}
+      <motion.div 
+        variants={{
+          hidden: { opacity: 0, y: 10 },
+          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
+        }}
+        whileHover={{ y: -2 }}
+        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
+        suppressHydrationWarning={true}
+      >
+        <div style={{ height: '4px', background: '#FF6A5A' }} suppressHydrationWarning={true} />
+        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
+          <div suppressHydrationWarning={true}>
+            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
+              <span className="text-[10px] font-bold text-[#C24133] bg-[#FFF0EF] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Final</span>
+              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>7 days overdue · Email</span>
+            </div>
+            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Amit Verma</h4>
+            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
+              <p suppressHydrationWarning={true}>Hi Amit,</p>
+              <p suppressHydrationWarning={true}>The ₹40,000 payment for the logo and branding is now 7 days overdue, after two reminders.</p>
+              <p className="font-bold text-[#99261A] bg-[#FFE4E2] p-2 rounded-lg text-[13px]" suppressHydrationWarning={true}>Please pay within 3 days, by Friday.</p>
+              <p suppressHydrationWarning={true}>{"If I don't hear back by then, I'll move to formal recovery, which may include a legal notice."}</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  </div>
+  </motion.section>
+
+
     {/* --- SECTION 5: SPLIT APP GENERATOR CONSOLE WITH ANIMATION --- */}
     <motion.section 
     id="reminder-generator"
@@ -1450,7 +1811,7 @@ export default function LandingPage() {
       <div className="space-y-2" suppressHydrationWarning={true}>
         <Sparkles className="w-8 h-8 text-[#20B8BE] mx-auto mb-1" suppressHydrationWarning={true} />
         <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>
-          {isPro ? 'Generate AI Reminders — Pro Unlimited' : user ? 'Generate AI Reminders — 15 Free Every Month' : 'Generate Your First AI Reminder — Free'}
+          {isPro ? 'Generate AI Reminders — Pro Unlimited' : user ? 'Generate AI Reminders — 15 Free Every Month' : 'Try It: Write One Reminder Free'}
         </h2>
         <p className="text-sm text-slate-500 font-medium max-w-xl mx-auto px-2" suppressHydrationWarning={true}>Create professional Email & WhatsApp payment reminders in seconds.</p>
       </div>
@@ -1763,7 +2124,7 @@ export default function LandingPage() {
         <div className="space-y-4 h-full flex flex-col justify-start" suppressHydrationWarning={true}>
           <div suppressHydrationWarning={true}>
             <h3 className="text-sm font-bold text-slate-800 tracking-tight flex items-center gap-2" suppressHydrationWarning={true}><Brain className="w-4 h-4 text-[#1C2E8F]" suppressHydrationWarning={true} /> AI Generated Reminders</h3>
-            <p className="text-xs text-slate-400 font-semibold mt-1" suppressHydrationWarning={true}>Email • WhatsApp • SMS</p>
+            <p className="text-xs text-slate-400 font-semibold mt-1" suppressHydrationWarning={true}>Email • WhatsApp</p>
           </div>
               
           <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center w-full min-h-[400px]" suppressHydrationWarning={true}>
@@ -1950,7 +2311,7 @@ export default function LandingPage() {
                   </h3>
 
                   <p className="mt-1.5 text-xs sm:text-sm font-medium text-slate-500">
-                    Fresh Email, WhatsApp & SMS reminders generated.
+                    Fresh email and WhatsApp reminders generated.
                   </p>
                 </motion.div>
               </motion.div>
@@ -1966,8 +2327,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap gap-1 sm:gap-2">
               {[
                 { id: 'email', label: 'Email' },
-                { id: 'whatsapp', label: 'WhatsApp' },
-                { id: 'sms', label: 'SMS' }
+                { id: 'whatsapp', label: 'WhatsApp' }
               ].map((tab) => (
                 <button 
                 key={tab.id}
@@ -2063,460 +2423,6 @@ export default function LandingPage() {
   </div>
   </motion.section>
 
-    {/* --- SECTION 2: EXPLAINER PAIN POINTS WITH PREMIUM ANIMATION --- */}
-<motion.section 
-  id="late-payments"
-  initial={{ opacity: 0, y: 15 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  viewport={{ once: true, margin: "-50px" }}
-  transition={{ duration: 0.3, ease: "easeOut" }}
-  className="bg-white py-16 sm:py-20 border-b border-slate-100 px-4"
-  suppressHydrationWarning={true}
->
-  <div className="max-w-4xl mx-auto text-center space-y-8 sm:space-y-10" suppressHydrationWarning={true}>
-     
-    <div className="space-y-3" suppressHydrationWarning={true}>
-      <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" suppressHydrationWarning={true} />
-
-      <h2
-        className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight"
-        suppressHydrationWarning={true}
-      >
-        Late Payments{' '}
-        <span
-          className="bg-gradient-to-r from-red-600 to-amber-600 bg-clip-text text-transparent"
-          suppressHydrationWarning={true}
-        >
-          Kill Cash Flow.
-        </span>
-      </h2>
-
-      <p className="text-sm sm:text-base text-slate-500 font-medium max-w-2xl mx-auto px-2" suppressHydrationWarning={true}>
-        You finished the work. You delivered the project. You sent the invoice. Now you're wondering...
-      </p>
-    </div>
-
-    <div
-      className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto text-left"
-      suppressHydrationWarning={true}
-    >
-      {[
-        "Did I already follow up?", 
-        "Which clients haven't paid?", 
-        "How much am I still owed?", 
-        "What should I do next?"
-      ].map((question, qIdx) => (
-        <div
-          key={qIdx}
-          className="flex items-center gap-3.5 bg-white border border-slate-200/85 rounded-2xl p-4 shadow-3xs transition hover:border-amber-300 hover:shadow-xs group"
-          suppressHydrationWarning={true}
-        >
-          <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-100/60 transition" suppressHydrationWarning={true}>
-            <AlertTriangle className="w-4 h-4" suppressHydrationWarning={true} />
-          </div>
-          <span className="text-sm font-semibold text-slate-700 tracking-wide" suppressHydrationWarning={true}>{question}</span>
-        </div>
-      ))}
-    </div>
-
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.99 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.3, delay: 0.1 }}
-      className="max-w-3xl mx-auto border border-slate-100 rounded-3xl p-6 sm:p-8 bg-slate-50/40 space-y-6"
-      suppressHydrationWarning={true}
-    >
-      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest" suppressHydrationWarning={true}>
-        Most Freelancers and Agencies Manage This With:
-      </p>
-         
-      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3" suppressHydrationWarning={true}>
-        {["Excel", "WhatsApp", "Email", "Memory"].map((tool, i) => (
-          <motion.span 
-            key={tool}
-            whileHover={{ scale: 1.02 }}
-            className="px-4 py-2 bg-white border border-slate-200 rounded-xl shadow-3xs text-xs font-bold text-slate-600 flex items-center gap-2 cursor-default"
-            suppressHydrationWarning={true}
-          >
-            {i === 0 && <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
-            {i === 1 && <MessageCircle className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
-            {i === 2 && <Mail className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
-            {i === 3 && <Brain className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} />}
-            {tool}
-          </motion.span>
-        ))}
-      </div>
-         
-      <div className="space-y-3 pt-4 text-sm font-semibold text-slate-600 border-t border-slate-200/60 max-w-xl mx-auto" suppressHydrationWarning={true}>
-        <p className="text-slate-700 font-medium" suppressHydrationWarning={true}>
-          Small follow-up mistakes become big cash flow problems.
-        </p>
-        <p className="text-[#0F172A] font-medium leading-relaxed" suppressHydrationWarning={true}>
-          DueBlink keeps every payment organized, every reminder on time, and every client accounted for.
-        </p>
-      </div>
-    </motion.div>
-      
-  </div>
-</motion.section>
-
-
-    {/* --- SECTION 8: HOW IT WORKS --- */}
-    <motion.section 
-    id="how-it-works"
-    initial={{ opacity: 0, y: 15 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-50px" }}
-    transition={{ duration: 0.3, ease: "easeOut" }}
-    className="bg-slate-50/60 py-20 sm:py-24 border-b border-slate-100 px-4"
-    suppressHydrationWarning={true}
-    >
-    <div className="max-w-6xl mx-auto text-center space-y-20 sm:space-y-24" suppressHydrationWarning={true}>
-        
-      <div className="space-y-12" suppressHydrationWarning={true}>
-        <div className="space-y-2" suppressHydrationWarning={true}>
-          <Zap className="w-10 h-10 text-[#20B8BE] mx-auto fill-[#20B8BE]" suppressHydrationWarning={true} />
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>How It Works</h2>
-          <p className="text-sm sm:text-base text-slate-400 font-medium" suppressHydrationWarning={true}>Three simple steps from invoice to paid.</p>
-        </div>
-
-        <motion.div 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={{
-          visible: { transition: { staggerChildren: 0.05 } }
-        }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl mx-auto pt-2"
-          suppressHydrationWarning={true}
-        >
-          {[
-        { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
-        { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by Email, WhatsApp or SMS in one tap." },
-        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "It remembers every follow-up, gets firmer when a client goes quiet, and you mark it paid in one click." }
-          ].map((item, idx) => (
-        <motion.div 
-          key={idx}
-          variants={{
-            hidden: { opacity: 0, y: 10 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-          }}
-          whileHover={{ y: -2 }}
-          className="bg-white border border-slate-100 p-8 rounded-3xl shadow-3xs text-center flex flex-col items-center space-y-4 hover:border-blue-100 transition-all duration-150"
-          suppressHydrationWarning={true}
-        >
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 shadow-3xs" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} suppressHydrationWarning={true}>
-            {item.icon}
-          </div>
-          <div className="text-[11px] font-black text-slate-400 tracking-widest uppercase" suppressHydrationWarning={true}>{item.step}</div>
-          <h4 className="text-base sm:text-lg font-black text-[#0F172A] uppercase" suppressHydrationWarning={true}>{item.label}</h4>
-          <p className="text-sm text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{item.desc}</p>
-        </motion.div>
-          ))}
-        </motion.div>
-
-        <div className="pt-2 text-center px-4" suppressHydrationWarning={true}>
-          <span className="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-200/60 px-4 py-2 rounded-full uppercase tracking-wider shadow-3xs inline-block">
-        ⚡ Takes less than 2 minutes to send your first reminder.
-          </span>
-
-        </div>
-      </div>
-  </div>
-  </motion.section>
-
-    {/* --- AUTOMATED REMINDERS GUIDE SECTION --- */}
-    <section id="automated-reminders" className="py-16 sm:py-20 bg-white border-b border-slate-100" suppressHydrationWarning={true}>
-      <div className="max-w-5xl mx-auto px-4 text-center space-y-10" suppressHydrationWarning={true}>
-        <div className="space-y-3" suppressHydrationWarning={true}>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-100 text-[#2BB6A8] text-xs font-bold uppercase tracking-wider" suppressHydrationWarning={true}>
-            <Clock size={14} />
-            AUTOMATED REMINDERS
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>
-            What Happens When a Client Ignores You
-          </h2>
-
-          <p className="mx-auto max-w-xl text-sm sm:text-base text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>
-            DueBlink follows up for you, a little firmer each time.
-          </p>
-        </div>
-
-        {/* Timeline: a row on bigger screens, a vertical line on phones */}
-        <ol className="relative grid grid-cols-1 sm:grid-cols-4 gap-7 sm:gap-4 max-w-4xl mx-auto text-left sm:text-center" suppressHydrationWarning={true}>
-          <span aria-hidden="true" className="hidden sm:block absolute top-4 left-[12.5%] right-[12.5%] h-px bg-slate-200" />
-          <span aria-hidden="true" className="sm:hidden absolute left-4 top-4 bottom-4 w-px bg-slate-200" />
-          {[
-            { when: "Due date", title: "Friendly reminder", desc: "A polite nudge." },
-            { when: "Day 3", title: "Direct follow-up", desc: "Asks for a payment date." },
-            { when: "Day 7", title: "Firm final reminder", desc: "Clear, with the next step." },
-            { when: "After that", title: "What to do next", desc: "Call, pause work or a formal notice." }
-          ].map((step, sIdx) => (
-            <li key={sIdx} className="relative flex sm:flex-col items-start sm:items-center gap-4 sm:gap-3" suppressHydrationWarning={true}>
-              <div className="relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black shrink-0 ring-4 ring-white" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} suppressHydrationWarning={true}>
-                {sIdx + 1}
-              </div>
-              <div className="space-y-0.5" suppressHydrationWarning={true}>
-                <p className="text-[11px] font-black text-slate-400 tracking-widest uppercase" suppressHydrationWarning={true}>{step.when}</p>
-                <p className="text-sm font-black text-[#0F172A]" suppressHydrationWarning={true}>{step.title}</p>
-                <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>{step.desc}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <button
-          onClick={() => router.push('/help/automated-reminders')}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#245B92] to-[#20B8BE] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:shadow-md cursor-pointer"
-          suppressHydrationWarning={true}
-        >
-          See How It Works
-          <ArrowRight size={16} />
-        </button>
-      </div>
-    </section>
-
-    {/* --- SECTION 4: WORKSPACE DASHBOARD VIEW WITH ANIMATION --- */}
-    <motion.section 
-    id="dashboard-preview"
-    initial={{ opacity: 0 }}
-    whileInView={{ opacity: 1 }}
-    viewport={{ once: true, margin: "-50px" }}
-    transition={{ duration: 0.3 }}
-    className="bg-slate-50/40 py-16 sm:py-20 border-b border-slate-100 px-4"
-    suppressHydrationWarning={true}
-    >
-    <div className="max-w-6xl mx-auto text-center space-y-10" suppressHydrationWarning={true}>
-      <div className="space-y-2" suppressHydrationWarning={true}>
-        <BarChart3 className="w-8 h-8 text-[#245B92] mx-auto mb-1" suppressHydrationWarning={true} />
-        <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Everything You Need to Recover Payments</h2>
-        <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl mx-auto px-2" suppressHydrationWarning={true}>Track clients, generate reminders, monitor payments, and recover money faster—all from one dashboard.</p>
-      </div>
-
-      <div className="max-w-5xl mx-auto space-y-6" suppressHydrationWarning={true}>
-        <motion.div 
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={{
-          visible: { transition: { staggerChildren: 0.05 } }
-          }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left"
-          suppressHydrationWarning={true}
-      >
-          {[
-        { label: "Total Outstanding", val: "₹40,000", note: "Across 2 invoices.", border: "#245B92", color: "#0F172A", icon: <Layers className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> },
-        { label: "Overdue", val: "₹25,000", note: "1 overdue invoice.", border: "#20B8BE", color: "#0F172A", icon: <AlertTriangle className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> },
-        { label: "Recovered This Month", val: "₹45,000", note: "1 invoice paid.", border: "#2BB6A8", color: "#2BB6A8", icon: <TrendingUp className="w-3.5 h-3.5 text-slate-400" suppressHydrationWarning={true} /> }
-          ].map((stat, i) => (
-        <motion.div 
-          key={i}
-          variants={{
-            hidden: { opacity: 0, y: 10 },
-            visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-          }}
-          style={{ borderTop: `4px solid ${stat.border}` }} 
-          className="bg-white border-x border-b border-slate-200/80 rounded-2xl p-6 shadow-3xs"
-          suppressHydrationWarning={true}
-      >
-          <div className="flex items-center gap-2 text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1" suppressHydrationWarning={true}>
-            {stat.icon} {stat.label}
-          </div>
-          <p className="text-3xl font-black tracking-tight" style={{ color: stat.color }} suppressHydrationWarning={true}>{stat.val}</p>
-          <p className="text-xs font-medium text-slate-500 mt-1" suppressHydrationWarning={true}>{stat.note}</p>
-        </motion.div>
-          ))}
-      </motion.div>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
-          className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-3xs text-left overflow-x-auto"
-          suppressHydrationWarning={true}
-      >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4" suppressHydrationWarning={true}>
-        <h3 className="text-sm font-bold text-slate-800 tracking-tight" suppressHydrationWarning={true}>Client List</h3>
-        <motion.button 
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => user ? router.push('/dashboard') : handleScrollToGenerator()} 
-          style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }} 
-          className="text-xs font-bold text-white px-3.5 py-2 rounded-lg flex items-center justify-center gap-2 hover:opacity-95 transition cursor-pointer shadow-3xs"
-          suppressHydrationWarning={true}
-      >
-          <Sparkles className="w-3.5 h-3.5" suppressHydrationWarning={true} /> 
-          <span>Open Dashboard</span>
-        </motion.button>
-        </div>
-             
-        {/* Same client cards as the real dashboard */}
-        <div className="space-y-3 min-w-[260px]" suppressHydrationWarning={true}>
-        {[
-          { name: "ABC Agency", status: "Pending", badge: "bg-amber-50 text-amber-600", auto: true, info: "₹15,000 · First reminder · Due in 5 days" },
-          { name: "Growthify Solutions", status: "Overdue", badge: "bg-rose-50 text-rose-600", auto: true, info: "₹25,000 · Follow-up · Last reminder 3 days ago" },
-          { name: "BrightLabs", status: "Paid", badge: "bg-emerald-50 text-emerald-600", auto: false, info: "₹45,000 · Paid this month" }
-        ].map((client, cIdx) => (
-          <div key={cIdx} className="p-4 sm:p-5 border border-slate-100 bg-slate-50/50 rounded-2xl space-y-1" suppressHydrationWarning={true}>
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap" suppressHydrationWarning={true}>
-              <p className="font-bold text-sm sm:text-base text-slate-900" suppressHydrationWarning={true}>{client.name}</p>
-              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${client.badge}`} suppressHydrationWarning={true}>{client.status}</span>
-              {client.auto && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F8F8] text-[#159A9F]" suppressHydrationWarning={true}>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#20B8BE]" /> Auto Reminder ON
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-600 font-medium" suppressHydrationWarning={true}>{client.info}</p>
-          </div>
-        ))}
-        </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 text-center text-xs font-bold text-slate-500" suppressHydrationWarning={true}>
-        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No spreadsheets.</div>
-        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No confusion.</div>
-        <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No forgotten follow-ups.</div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-left" suppressHydrationWarning={true}>
-        {[
-          { title: "Automatic reminders (Pro)", desc: "Sent on the due date, day 3 and day 7.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Blink assistant (Pro)", desc: "Tells you who to contact today and writes the message.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Paid in one click (Pro)", desc: "Mark a payment as paid straight from your email.", icon: <CheckCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Hindi, Marathi & Hinglish", desc: "Reminders in your client's language, or in English.", icon: <Languages className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Clients anywhere", desc: "₹, $, €, £, AED and more. Totals are never mixed.", icon: <Globe className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Install on your phone", desc: "Open your Today list in one tap, like an app.", icon: <Smartphone className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
-        ].map((point, pIdx) => (
-          <div key={pIdx} className="bg-white border border-slate-200/60 rounded-xl p-4 flex items-start gap-3" suppressHydrationWarning={true}>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#245B92]/10" suppressHydrationWarning={true}>{point.icon}</div>
-            <div className="space-y-0.5" suppressHydrationWarning={true}>
-              <p className="text-sm font-bold text-[#0F172A]" suppressHydrationWarning={true}>{point.title}</p>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{point.desc}</p>
-            </div>
-          </div>
-        ))}
-            </div>
-        </motion.div>
-      </div>
-  </div>
-  </motion.section>
-
-    {/* --- SECTION 7: REAL REMINDER EXAMPLES WITH PREMIUM ANIMATION --- */}
-    <motion.section 
-    id="reminder-examples"
-    initial={{ opacity: 0, y: 15 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-50px" }}
-    transition={{ duration: 0.3, ease: "easeOut" }}
-    className="bg-[#FAFBFD] py-16 sm:py-20 border-b border-slate-100 px-4"
-    suppressHydrationWarning={true}
-    >
-    <div className="max-w-6xl mx-auto text-center space-y-10 sm:space-y-12" suppressHydrationWarning={true}>
-      <div className="space-y-2.5" suppressHydrationWarning={true}>
-        <div className="flex justify-center select-none" suppressHydrationWarning={true}><Clipboard className="w-10 h-10 text-slate-600" suppressHydrationWarning={true} /></div>
-        <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Real Reminder Examples</h2>
-        <p className="text-sm text-slate-500 font-medium px-2" suppressHydrationWarning={true}>Each follow-up gets a little firmer, in English, Hinglish, Hindi or Marathi.</p>
-      </div>
-
-      <motion.div 
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-50px" }}
-        variants={{
-          visible: { transition: { staggerChildren: 0.05 } }
-        }}
-        className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left max-w-5xl mx-auto"
-       suppressHydrationWarning={true}
-      >
-      {/* CARD 1: GENTLE */}
-      <motion.div 
-        variants={{
-          hidden: { opacity: 0, y: 10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-        }}
-        whileHover={{ y: -2 }}
-        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
-        suppressHydrationWarning={true}
-      >
-        <div style={{ height: '4px', background: '#2BB6A8' }} suppressHydrationWarning={true} />
-        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
-          <div suppressHydrationWarning={true}>
-            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
-              <span className="text-[10px] font-bold text-[#147D75] bg-[#E6F7F5] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Friendly</span>
-              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>Due today · Email</span>
-            </div>
-            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Rahul Mehta</h4>
-            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
-              <p suppressHydrationWarning={true}>Hi Rahul,</p>
-              <p suppressHydrationWarning={true}>Quick reminder that invoice #1042 for ₹25,000 is due today.</p>
-              <p suppressHydrationWarning={true}>You can pay using the link below. Thanks!</p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* CARD 2: PROFESSIONAL */}
-      <motion.div 
-        variants={{
-          hidden: { opacity: 0, y: 10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-        }}
-        whileHover={{ y: -2 }}
-        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
-        suppressHydrationWarning={true}
-      >
-        <div style={{ height: '4px', background: '#245B92' }} suppressHydrationWarning={true} />
-        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
-          <div suppressHydrationWarning={true}>
-            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
-              <span className="text-[10px] font-bold text-[#1E4A75] bg-[#EEF4FA] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Follow-up</span>
-              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>3 days overdue · WhatsApp</span>
-            </div>
-            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Priya Sharma <span className="text-xs font-bold text-slate-500">(Hinglish)</span></h4>
-            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
-              <p suppressHydrationWarning={true}>Hi Priya,</p>
-              <p suppressHydrationWarning={true}>Invoice #1038 (₹18,500) 3 din se pending hai.</p>
-              <p suppressHydrationWarning={true}>Payment kab tak ho payega? Ek date bata dijiye, thanks!</p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* CARD 3: FIRM */}
-      <motion.div 
-        variants={{
-          hidden: { opacity: 0, y: 10 },
-          visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-        }}
-        whileHover={{ y: -2 }}
-        className="bg-white border border-slate-200/80 rounded-2xl shadow-3xs overflow-hidden flex flex-col justify-between"
-        suppressHydrationWarning={true}
-      >
-        <div style={{ height: '4px', background: '#FF6A5A' }} suppressHydrationWarning={true} />
-        <div className="p-6 space-y-4 flex-1 flex flex-col justify-between" suppressHydrationWarning={true}>
-          <div suppressHydrationWarning={true}>
-            <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
-              <span className="text-[10px] font-bold text-[#C24133] bg-[#FFF0EF] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Final</span>
-              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>7 days overdue · Email</span>
-            </div>
-            <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Amit Verma</h4>
-            <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
-              <p suppressHydrationWarning={true}>Hi Amit,</p>
-              <p suppressHydrationWarning={true}>Invoice #1027 for ₹40,000 is now 7 days overdue, after two reminders.</p>
-              <p className="font-bold text-[#99261A] bg-[#FFE4E2] p-2 rounded-lg text-[13px]" suppressHydrationWarning={true}>Please pay within 3 days, by Friday.</p>
-              <p suppressHydrationWarning={true}>{"If I don't hear back by then, I'll move to formal recovery, which may include a legal notice."}</p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  </div>
-  </motion.section>
-
-
     {/* --- WHO IT'S FOR (AFTER THE EXAMPLES) --- */}
     <motion.section 
     id="built-for"
@@ -2552,12 +2458,12 @@ export default function LandingPage() {
         suppressHydrationWarning={true}
       >
         {[
-        { label: "Freelancers", desc: "Designers, developers and writers waiting on project payments.", icon: <Laptop className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
-        { label: "Agencies & studios", desc: "Many clients, many invoices, and no one to chase them.", icon: <Building2 className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
-        { label: "Consultants & coaches", desc: "Retainers and sessions billed every month.", icon: <Users className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
+        { label: "Agencies & studios", desc: "Many clients, monthly bills, and no one to chase them.", icon: <Building2 className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
+        { label: "Marketing & social media", desc: "Monthly retainers that keep slipping by a few weeks.", icon: <Megaphone className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
+        { label: "Web & app developers", desc: "Project payments split into milestones.", icon: <Laptop className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
+        { label: "Consultants", desc: "Monthly retainers and project fees from business clients.", icon: <Users className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
         { label: "Video editors & photographers", desc: "Final files delivered, payment still pending.", icon: <Camera className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
-        { label: "Tutors & trainers", desc: "Monthly fees from many students and parents.", icon: <GraduationCap className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> },
-        { label: "Small service businesses", desc: "Any business that sends invoices and waits to be paid.", icon: <Store className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> }
+        { label: "Interior designers & architects", desc: "Big milestone payments that keep getting pushed.", icon: <Ruler className="w-5 h-5 text-[#245B92]" suppressHydrationWarning={true} /> }
         ].map((persona, pIdx) => (
         <motion.div 
           key={pIdx}
@@ -2710,7 +2616,7 @@ export default function LandingPage() {
           <p className="text-slate-400 text-sm mb-6" suppressHydrationWarning={true}>Start recovering payments</p>
           <div className="text-5xl font-black mb-8" suppressHydrationWarning={true}>₹0</div>
           <ul className="space-y-4 mb-8" suppressHydrationWarning={true}>
-            {["15 Free Monthly Reminders (Auto-refills)", "Email Reminders", "WhatsApp Reminders", "Tone Selection", "Basic Tracking"].map(text => (
+            {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "English, Hinglish, Hindi or Marathi"].map(text => (
               <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                 <div className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center shrink-0" suppressHydrationWarning={true}>
               <Check className="w-3 h-3 text-slate-400" strokeWidth={4} suppressHydrationWarning={true} />
@@ -2740,7 +2646,6 @@ export default function LandingPage() {
             suppressHydrationWarning={true}
           >
             <div>
-          <div className="absolute top-4 right-4 bg-[#20B8BE] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider" suppressHydrationWarning={true}>MOST POPULAR</div>
           <h3 className="font-black text-lg" suppressHydrationWarning={true}>Pro</h3>
           <p className="text-slate-400 text-sm mb-6" suppressHydrationWarning={true}>Everything you need to recover payments faster.</p>
             
@@ -2814,13 +2719,11 @@ export default function LandingPage() {
 
           <ul className="space-y-4 mb-8" suppressHydrationWarning={true}>
             {[
-              "Unlimited AI Reminders",
-              "Floating AI Recovery Assistant",
-              "One Click Payment Updates",
-              "AI Smart Recommendations",
-              "Automatic Payment Reminders",
-              "Payment Tracking & History",
-              "Unlimited Clients"
+              "Automatic follow-ups on day 0, 3 and 7",
+              "Blink writes each follow-up for the right stage",
+              "One-tap edits: shorter, softer, in Hindi",
+              "Mark paid in one click from your email",
+              "Unlimited AI reminders"
             ].map(text => (
               <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                 <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#245B92] to-[#20B8BE] flex items-center justify-center shrink-0" suppressHydrationWarning={true}>
@@ -3065,7 +2968,6 @@ export default function LandingPage() {
       <ChevronDown className={`w-5 h-5 transition-transform duration-200 ${isAtTop ? '' : 'rotate-180'}`} suppressHydrationWarning={true} />
     </button>
 
-    <FloatingRobot />
 
 </div>
     </MotionConfig>

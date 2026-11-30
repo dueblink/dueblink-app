@@ -1309,8 +1309,8 @@ export default function DashboardPage() {
                 <h3 className="text-xl font-black text-slate-900" suppressHydrationWarning={true}>{wasPro ? 'Renew DueBlink Pro' : 'Upgrade to DueBlink Pro'}</h3>
                 <p className="text-sm font-medium text-slate-500 leading-relaxed" suppressHydrationWarning={true}>
                   {wasPro
-                    ? <>Your Pro plan has ended. Renew to get the <span className="font-bold text-slate-700">Pro Recovery Assistant</span> and your recovery tools back.</>
-                    : <>Upgrade to DueBlink Pro to unlock the <span className="font-bold text-slate-700">Pro Recovery Assistant</span> and accelerate your cash collection.</>}
+                    ? <>Your Pro plan has ended. Renew to get <span className="font-bold text-slate-700">automatic follow-ups</span> and the Blink writer back.</>
+                    : <>With Pro, DueBlink sends <span className="font-bold text-slate-700">automatic follow-ups</span> on day 0, 3 and 7, and Blink writes each one for the right stage.</>}
                 </p>
               </div>
 
@@ -1637,11 +1637,11 @@ export default function DashboardPage() {
             {!isPro && (
               <div className="bg-gradient-to-r from-[#245B92] to-[#20B8BE] rounded-3xl p-6 text-white flex flex-col sm:flex-row justify-between items-center shadow-lg gap-4" suppressHydrationWarning={true}>
                 <div className="space-y-1 text-center sm:text-left" suppressHydrationWarning={true}>
-                  <h2 className="text-lg font-black tracking-tight" suppressHydrationWarning={true}>{wasPro ? 'Your Pro Plan Has Ended' : 'Unlock Pro Recovery Assistant'}</h2>
+                  <h2 className="text-lg font-black tracking-tight" suppressHydrationWarning={true}>{wasPro ? 'Your Pro Plan Has Ended' : 'Let DueBlink Follow Up For You'}</h2>
                   <p className="text-xs text-white/90 font-medium" suppressHydrationWarning={true}>
                     {wasPro
-                      ? 'Renew to get automated follow-ups, the AI Recovery Assistant, and your other Pro tools back.'
-                      : 'Automate follow-ups, analyze payment trends, and recover money faster.'}
+                      ? 'Renew to get automatic follow-ups and the Blink writer back.'
+                      : 'Pro sends follow-ups on day 0, 3 and 7, and Blink writes each one for the right stage.'}
                   </p>
                 </div>
                 <motion.button 
@@ -2143,7 +2143,7 @@ export default function DashboardPage() {
                 </form>
 
                 <p className="text-xs text-slate-400 font-medium" suppressHydrationWarning={true}>
-                  Email, WhatsApp number and invoice number are optional. Add them later with Edit.
+                  Email, WhatsApp number and what it&apos;s for are optional. Add them later with Edit.
                 </p>
               </section>
             )}

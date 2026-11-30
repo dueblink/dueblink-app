@@ -820,7 +820,7 @@ return (
           </h1>
 
           <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl mx-auto leading-relaxed" suppressHydrationWarning={true}>
-            AI-powered payment recovery for freelancers, agencies and consultants.
+            Get your pending client payments paid. For small service businesses in India.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -860,10 +860,10 @@ return (
                 <div className="flex justify-between items-center mb-2" suppressHydrationWarning={true}>
                   <h3 className="font-black text-xl text-[#0F172A]" suppressHydrationWarning={true}>Free</h3>
                 </div>
-                <p className="text-slate-400 text-sm mb-6 font-medium" suppressHydrationWarning={true}>Start recovering payments</p>
+                <p className="text-slate-400 text-sm mb-6 font-medium" suppressHydrationWarning={true}>Track and follow up yourself</p>
                 <div className="text-5xl font-black mb-8 text-[#0F172A]" suppressHydrationWarning={true}>₹0</div>
                 <ul className="space-y-4 mb-8 flex-grow" suppressHydrationWarning={true}>
-                  {["15 Free Monthly Reminders (Auto-refills)", "Email Reminders", "WhatsApp Reminders", "Tone Selection", "Basic Tracking"].map(text => (
+                  {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "English, Hinglish, Hindi or Marathi"].map(text => (
                     <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                       <div className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center" suppressHydrationWarning={true}>
                         <Check className="w-3 h-3 text-slate-400" strokeWidth={4} suppressHydrationWarning={true} />
@@ -889,12 +889,11 @@ return (
               className="bg-white p-8 rounded-3xl border-2 border-[#20B8BE] shadow-xl relative flex flex-col justify-between"
               suppressHydrationWarning={true}
             >
-              <div className="absolute top-4 right-4 bg-[#20B8BE] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider" suppressHydrationWarning={true}>Most popular</div>
               <div>
                 <div className="flex justify-between items-center mb-2" suppressHydrationWarning={true}>
                   <h3 className="font-black text-xl text-[#0F172A]" suppressHydrationWarning={true}>Pro</h3>
                 </div>
-                <p className="text-slate-400 text-sm mb-6 font-medium" suppressHydrationWarning={true}>Unlock full potential</p>
+                <p className="text-slate-400 text-sm mb-6 font-medium" suppressHydrationWarning={true}>DueBlink follows up for you</p>
                 
                 <div
                   className="text-5xl font-black mb-1 text-[#0F172A]"
@@ -947,13 +946,12 @@ return (
 
                 <ul className="space-y-4 mb-8 flex-grow" suppressHydrationWarning={true}>
                   {[
-                    "Unlimited AI Reminders", 
-                    "Floating AI Recovery Assistant", 
-                    "AI Smart Recommendations",
-                    "Automatic Payment Reminders",
-                    "One Click Payment Updates",
-                    "Payment Tracking & History", 
-                    "Unlimited Clients & Priority Support"
+                    "Automatic follow-ups on day 0, 3 and 7",
+                    "Blink writes each follow-up for the right stage",
+                    "One-tap edits: shorter, softer, in Hindi",
+                    "Mark paid in one click from your email",
+                    "Unlimited AI reminders",
+                    "Priority support"
                   ].map(text => (
                     <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                       <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#245B92] to-[#20B8BE] flex items-center justify-center" suppressHydrationWarning={true}>
@@ -1021,7 +1019,7 @@ return (
               <div className="space-y-2">
                 <h3 className="text-2xl font-black text-[#0F172A]">You're officially Pro! 🎉</h3>
                 <p className="text-sm font-medium text-slate-500">
-                  Your payment was successfully processed. Your account has been upgraded with unlimited AI recovery tools.
+                  Your payment was successfully processed. Your Pro tools are ready: automatic follow-ups and the Blink writer.
                 </p>
               </div>
 
