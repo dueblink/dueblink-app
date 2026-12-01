@@ -863,7 +863,7 @@ return (
                 <p className="text-slate-400 text-sm mb-6 font-medium" suppressHydrationWarning={true}>Track and follow up yourself</p>
                 <div className="text-5xl font-black mb-8 text-[#0F172A]" suppressHydrationWarning={true}>₹0</div>
                 <ul className="space-y-4 mb-8 flex-grow" suppressHydrationWarning={true}>
-                  {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "English, Hinglish, Hindi or Marathi"].map(text => (
+                  {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "Client replies in one tap: pay or promise a date", "English, Hinglish, Hindi or Marathi"].map(text => (
                     <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                       <div className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center" suppressHydrationWarning={true}>
                         <Check className="w-3 h-3 text-slate-400" strokeWidth={4} suppressHydrationWarning={true} />

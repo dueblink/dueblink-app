@@ -1611,7 +1611,7 @@ export default function LandingPage() {
           {[
         { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
         { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by WhatsApp or email in one tap." },
-        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "It remembers every follow-up, gets firmer when a client goes quiet, and you mark it paid in one click." }
+        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "It remembers every follow-up and gets firmer when a client goes quiet. Your client can reply in one tap: pay, or promise a date." }
           ].map((item, idx) => (
         <motion.div 
           key={idx}
@@ -1714,7 +1714,7 @@ export default function LandingPage() {
           suppressHydrationWarning={true}
       >
           <Sparkles className="w-3.5 h-3.5" suppressHydrationWarning={true} /> 
-          <span>Open Dashboard</span>
+          <span>{user ? 'Open Dashboard' : 'Try it free'}</span>
         </motion.button>
         </div>
              
@@ -1751,7 +1751,7 @@ export default function LandingPage() {
           { title: "Automatic reminders (Pro)", desc: "Sent on the due date, day 3 and day 7.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Paid in one click (Pro)", desc: "Mark a payment as paid straight from your email.", icon: <CheckCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Hindi, Marathi & Hinglish", desc: "Reminders in your client's language, or in English.", icon: <Languages className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Client answers in one tap", desc: "Pay, promise a date, or report a problem. Reminders pause on their own.", icon: <MessageCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Today list", desc: "Who to follow up today, and how firmly.", icon: <CalendarClock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "When clients go quiet", desc: "A clear plan: call, split the payment, or send a final notice.", icon: <Hourglass className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
         ].map((point, pIdx) => (
@@ -1817,7 +1817,7 @@ export default function LandingPage() {
             <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
               <p suppressHydrationWarning={true}>Hi Rahul,</p>
               <p suppressHydrationWarning={true}>Quick reminder that the ₹25,000 payment for the website design is due today.</p>
-              <p suppressHydrationWarning={true}>You can pay using the link below. Thanks!</p>
+              <p suppressHydrationWarning={true}>Could you let me know when it will be paid? Thanks!</p>
             </div>
           </div>
         </div>
@@ -2581,11 +2581,9 @@ export default function LandingPage() {
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[42rem] max-w-full rounded-full bg-gradient-to-r from-[#245B92]/10 to-[#20B8BE]/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-5xl mx-auto space-y-10 sm:space-y-12" suppressHydrationWarning={true}>
         <div className="space-y-2 text-center" suppressHydrationWarning={true}>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-100 text-[#2BB6A8] text-xs font-bold uppercase tracking-wider" suppressHydrationWarning={true}>
-            <Layers size={14} />
-            DueBlink vs invoicing tools vs ChatGPT
-          </div>
-          <h2 className="text-2xl sm:text-3xl pt-2 font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>
+          <Layers className="w-8 h-8 text-[#245B92] mx-auto mb-1" suppressHydrationWarning={true} />
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2BB6A8]" suppressHydrationWarning={true}>DueBlink vs invoicing tools vs ChatGPT</p>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>
             More Than an Invoice Tool.{' '}
             <span className="bg-gradient-to-r from-[#1C2E8F] to-[#2BB6A8] bg-clip-text text-transparent" suppressHydrationWarning={true}>
               Smarter Than ChatGPT.
@@ -2739,7 +2737,7 @@ export default function LandingPage() {
           <Sparkles className="w-8 h-8 text-[#20B8BE]" suppressHydrationWarning={true} />
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Simple Pricing</h2>
-        <p className="text-slate-500 font-medium" suppressHydrationWarning={true}>Choose the plan that fits your recovery needs.</p>
+        <p className="text-slate-500 font-medium" suppressHydrationWarning={true}>Choose the plan that fits your business.</p>
       </div>
 
       {isPro ? (
@@ -2787,7 +2785,7 @@ export default function LandingPage() {
           <p className="text-slate-400 text-sm mb-6" suppressHydrationWarning={true}>Start recovering payments</p>
           <div className="text-5xl font-black mb-8" suppressHydrationWarning={true}>₹0</div>
           <ul className="space-y-4 mb-8" suppressHydrationWarning={true}>
-            {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "English, Hinglish, Hindi or Marathi"].map(text => (
+            {["15 AI reminders every month", "Track every pending payment", "Today list: who to follow up", "Send on WhatsApp or email in one tap", "Client replies in one tap: pay or promise a date", "English, Hinglish, Hindi or Marathi"].map(text => (
               <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                 <div className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center shrink-0" suppressHydrationWarning={true}>
               <Check className="w-3 h-3 text-slate-400" strokeWidth={4} suppressHydrationWarning={true} />
@@ -2798,7 +2796,7 @@ export default function LandingPage() {
           </ul>
             </div>
             <button 
-          onClick={() => router.push('/pricing')} 
+          onClick={() => router.push(user ? '/dashboard' : '/create-account')} 
           className="w-full py-3 sm:py-4 rounded-xl border border-slate-200 font-bold hover:bg-slate-50 transition cursor-pointer text-sm"
           suppressHydrationWarning={true}
             >
@@ -2949,6 +2947,7 @@ export default function LandingPage() {
           {[
         { q: "Do I need an account?", a: "No. You can try the reminder generator right away. A free account gives you the dashboard and 15 free AI reminders every month, refilled automatically." },
         { q: "How is it different from ChatGPT?", a: "ChatGPT writes one message and forgets. DueBlink remembers every invoice and every follow-up, tells you who to chase today, and makes each reminder a little firmer when a client stays quiet." },
+        { q: "What does my client see?", a: "Your normal reminder, plus a short link. It opens a simple page with the amount, a Pay now button (if you added a payment link), and three one-tap answers: I'll pay on a date, I've already paid, or there's a problem. You get an email straight away, and reminders pause until the promised date." },
         { q: "Does it work with WhatsApp?", a: "Yes. Tap \"Send on WhatsApp\" and WhatsApp opens on your phone with the reminder ready, sent from your own number. DueBlink never sends WhatsApp messages by itself." },
         { q: "Does it work in other languages and currencies?", a: "Yes. Pick English, Hinglish, Hindi or Marathi for each client, and set their currency (₹, $, €, £, AED and more). Your totals are kept separate per currency." },
         { q: "How long until I get paid?", a: "It depends on your client, and DueBlink can't guarantee payment. What it does is make sure every follow-up goes out on time and in the right tone, so your invoices don't get forgotten." },
@@ -3040,12 +3039,12 @@ export default function LandingPage() {
           <motion.button 
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        onClick={() => user ? router.push('/dashboard') : handleScrollToGenerator()} 
+        onClick={() => user ? router.push('/dashboard') : router.push('/create-account')} 
         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-[#245B92] px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-black text-sm hover:bg-slate-50 transition cursor-pointer shadow-xs"
         suppressHydrationWarning={true}
           >
         <Zap className="w-4 h-4" suppressHydrationWarning={true} /> 
-        {user ? 'Open Dashboard' : 'Generate Free Reminder'}
+        {user ? 'Open Dashboard' : 'Start tracking my payments'}
           </motion.button>
             
           {user && !isPro && (
