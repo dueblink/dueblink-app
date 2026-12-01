@@ -29,12 +29,68 @@ const FloatingRobot = dynamic(() => import('@/components/FloatingRobot'), { ssr:
 // lifts it in slightly — calm and controlled rather than a flashy
 // 3D flip, to match a fintech-adjacent B2B tool's tone.
 // Rows for the "Why not my invoicing tool or ChatGPT?" comparison.
-const COMPARISON_ROWS = [
-  { label: "Works with invoices you already send", us: "Yes, made anywhere", tools: "Only invoices made in that tool", gpt: "Only if you paste the details each time" },
-  { label: "Remembers every reminder you sent", us: "Yes", tools: "For their own invoices", gpt: "You have to tell it each time" },
-  { label: "Tells you who to chase today, and how firmly", us: "Yes", tools: "Not usually", gpt: "No" },
-  { label: "Writes the email and WhatsApp message", us: "Yes", tools: "Mostly fixed templates", gpt: "Yes" },
-  { label: "Simple, nothing new to learn", us: "Yes", tools: "Built for full invoicing and accounting", gpt: "A general chat tool" },
+// s: 'yes' = does it, 'part' = partly / with effort, 'no' = doesn't.
+// only: true = something no invoicing tool or ChatGPT does (gets a badge).
+type CompareStatus = 'yes' | 'part' | 'no';
+const COMPARISON_ROWS: {
+  label: string;
+  sub?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  only?: boolean;
+  us: string;
+  tools: { s: CompareStatus; t: string };
+  gpt: { s: CompareStatus; t: string };
+}[] = [
+  {
+    label: 'Client answers in one tap',
+    sub: 'Pay, promise a date, or report a problem',
+    icon: MessageCircle,
+    only: true,
+    us: 'Yes, from the reminder link',
+    tools: { s: 'no', t: 'No' },
+    gpt: { s: 'no', t: 'No' },
+  },
+  {
+    label: 'Pauses when the client promises a date',
+    sub: 'And starts again if the money doesn\u2019t come',
+    icon: Hourglass,
+    only: true,
+    us: 'Yes, automatically',
+    tools: { s: 'no', t: 'No' },
+    gpt: { s: 'no', t: 'No' },
+  },
+  {
+    label: 'Follows up on its own',
+    sub: 'On the due date, day 3 and day 7',
+    icon: CalendarClock,
+    us: 'Yes, getting firmer each time',
+    tools: { s: 'part', t: 'Some do, with fixed templates' },
+    gpt: { s: 'no', t: 'No, you send each one' },
+  },
+  {
+    label: 'Works with bills you already send',
+    sub: 'Word, PDF, Canva, WhatsApp, any tool',
+    icon: FileText,
+    us: 'Yes, made anywhere',
+    tools: { s: 'no', t: 'Only bills made in that tool' },
+    gpt: { s: 'part', t: 'Only if you paste the details' },
+  },
+  {
+    label: 'Tells you who to chase today',
+    sub: 'And how firmly, based on what was sent',
+    icon: Target,
+    us: 'Yes, every morning',
+    tools: { s: 'part', t: 'Not usually' },
+    gpt: { s: 'no', t: 'No' },
+  },
+  {
+    label: 'Writes it in the client\u2019s language',
+    sub: 'English, Hinglish, Hindi or Marathi',
+    icon: Languages,
+    us: 'Yes, for the right stage',
+    tools: { s: 'part', t: 'Mostly fixed templates' },
+    gpt: { s: 'part', t: 'Only if you ask each time' },
+  },
 ];
 
 function stripToDigits(val: string): string {
@@ -77,6 +133,31 @@ function earlyOfferUsedOnThisBrowser(): boolean {
   } catch {
     return false;
   }
+}
+
+// Yes / partly / no mark for the comparison section.
+function CompareMark({ s, small = false }: { s: CompareStatus; small?: boolean }) {
+  const size = small ? 'w-4 h-4' : 'w-6 h-6';
+  const icon = small ? 'w-2.5 h-2.5' : 'w-3.5 h-3.5';
+  if (s === 'yes') {
+    return (
+      <span className={`${size} shrink-0 rounded-full flex items-center justify-center text-white`} style={{ background: 'linear-gradient(to bottom right, #245B92, #20B8BE)' }} aria-label="Yes">
+        <Check className={icon} strokeWidth={3} />
+      </span>
+    );
+  }
+  if (s === 'part') {
+    return (
+      <span className={`${size} shrink-0 rounded-full flex items-center justify-center bg-amber-50 border border-amber-200 text-amber-600 font-black ${small ? 'text-[10px]' : 'text-xs'}`} aria-label="Partly">
+        ~
+      </span>
+    );
+  }
+  return (
+    <span className={`${size} shrink-0 rounded-full flex items-center justify-center bg-slate-100 text-slate-400`} aria-label="No">
+      <X className={icon} strokeWidth={3} />
+    </span>
+  );
 }
 
 export default function LandingPage() {
@@ -2494,10 +2575,12 @@ export default function LandingPage() {
     </motion.section>
 
     {/* --- COMPARISON: DUEBLINK VS INVOICING TOOLS VS CHATGPT ---
-         Phones: one card per row (no sideways scrolling). Computers: a table. */}
-    <section id="comparison" className="bg-white py-16 sm:py-20 border-b border-slate-100 px-4" suppressHydrationWarning={true}>
-      <div className="max-w-5xl mx-auto text-center space-y-10" suppressHydrationWarning={true}>
-        <div className="space-y-2" suppressHydrationWarning={true}>
+         Computers: DueBlink is a raised column in the middle of the table.
+         Phones: one card per feature (no sideways scrolling). */}
+    <section id="comparison" className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50/70 to-white py-16 sm:py-24 border-b border-slate-100 px-4" suppressHydrationWarning={true}>
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[42rem] max-w-full rounded-full bg-gradient-to-r from-[#245B92]/10 to-[#20B8BE]/10 blur-3xl" aria-hidden="true" />
+      <div className="relative max-w-5xl mx-auto space-y-10 sm:space-y-12" suppressHydrationWarning={true}>
+        <div className="space-y-2 text-center" suppressHydrationWarning={true}>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-100 text-[#2BB6A8] text-xs font-bold uppercase tracking-wider" suppressHydrationWarning={true}>
             <Layers size={14} />
             DueBlink vs invoicing tools vs ChatGPT
@@ -2509,51 +2592,134 @@ export default function LandingPage() {
             </span>
           </h2>
           <p className="text-sm sm:text-base text-slate-500 font-medium max-w-2xl mx-auto px-2" suppressHydrationWarning={true}>
-            DueBlink remembers every follow-up and tells you the next right step: who to chase, how firmly, and on which channel.
+            Writing a reminder is the easy part. DueBlink keeps following up, lets the client answer in one tap, and knows when to wait.
           </p>
         </div>
 
-        <div className="sm:hidden space-y-3 text-left" suppressHydrationWarning={true}>
-          {COMPARISON_ROWS.map((row, rIdx) => (
-            <div key={rIdx} className="bg-white border border-slate-200 rounded-2xl shadow-3xs p-4 space-y-3" suppressHydrationWarning={true}>
-              <p className="text-sm font-bold text-[#0F172A]" suppressHydrationWarning={true}>{row.label}</p>
-              <div className="flex items-start gap-2 rounded-xl bg-teal-50/40 border border-teal-100 px-3 py-2" suppressHydrationWarning={true}>
-                <Check className="w-4 h-4 text-teal-500 shrink-0 mt-0.5" suppressHydrationWarning={true} />
-                <p className="text-sm" suppressHydrationWarning={true}><span className="font-black text-[#245B92]">DueBlink:</span> <span className="font-bold text-[#147D75]">{row.us}</span></p>
-              </div>
-              <p className="text-xs text-slate-500 font-medium px-1" suppressHydrationWarning={true}><span className="font-bold text-slate-600">Invoicing tools:</span> {row.tools}</p>
-              <p className="text-xs text-slate-500 font-medium px-1" suppressHydrationWarning={true}><span className="font-bold text-slate-600">ChatGPT:</span> {row.gpt}</p>
+        {/* PHONES: one card per feature */}
+        <div className="sm:hidden space-y-3" suppressHydrationWarning={true}>
+          {COMPARISON_ROWS.map((row, rIdx) => {
+            const Icon = row.icon;
+            return (
+              <motion.div
+                key={rIdx}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.3, delay: rIdx * 0.04 }}
+                className={`bg-white rounded-2xl p-4 space-y-3 ${row.only ? 'border-2 border-[#20B8BE]/40 shadow-md' : 'border border-slate-200 shadow-3xs'}`}
+                suppressHydrationWarning={true}
+              >
+                <div className="flex items-start gap-3" suppressHydrationWarning={true}>
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#245B92]/10 to-[#20B8BE]/15 flex items-center justify-center shrink-0" suppressHydrationWarning={true}>
+                    <Icon className="w-4 h-4 text-[#245B92]" />
+                  </div>
+                  <div className="min-w-0" suppressHydrationWarning={true}>
+                    <p className="text-sm font-black text-[#0F172A] leading-snug" suppressHydrationWarning={true}>{row.label}</p>
+                    {row.sub && <p className="text-[11px] text-slate-500 font-medium mt-0.5" suppressHydrationWarning={true}>{row.sub}</p>}
+                    {row.only && (
+                      <span className="inline-block mt-1.5 text-[9px] font-black uppercase tracking-wider text-white px-2 py-0.5 rounded-full" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }} suppressHydrationWarning={true}>Only DueBlink</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl bg-teal-50/60 border border-teal-100 px-3 py-2" suppressHydrationWarning={true}>
+                  <CompareMark s="yes" />
+                  <p className="text-xs" suppressHydrationWarning={true}><span className="font-black text-[#245B92]">DueBlink:</span> <span className="font-bold text-[#147D75]">{row.us}</span></p>
+                </div>
+                <div className="grid grid-cols-2 gap-2" suppressHydrationWarning={true}>
+                  <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 px-2.5 py-2" suppressHydrationWarning={true}>
+                    <CompareMark s={row.tools.s} small />
+                    <p className="text-[11px] text-slate-500 font-medium leading-snug" suppressHydrationWarning={true}><span className="block font-bold text-slate-600">Invoicing tools</span>{row.tools.t}</p>
+                  </div>
+                  <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 px-2.5 py-2" suppressHydrationWarning={true}>
+                    <CompareMark s={row.gpt.s} small />
+                    <p className="text-[11px] text-slate-500 font-medium leading-snug" suppressHydrationWarning={true}><span className="block font-bold text-slate-600">ChatGPT</span>{row.gpt.t}</p>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* COMPUTERS: table with DueBlink as a raised middle column */}
+        <div className="hidden sm:block relative" suppressHydrationWarning={true}>
+          {/* The raised DueBlink column, drawn behind its cells */}
+          <div
+            className="pointer-events-none absolute -top-3 -bottom-3 rounded-3xl bg-white shadow-[0_20px_50px_-12px_rgba(36,91,146,0.28)] p-[2px]"
+            style={{ left: '36%', width: '24%', background: 'linear-gradient(to bottom, #245B92, #20B8BE)' }}
+            aria-hidden="true"
+          >
+            <div className="h-full w-full rounded-[22px] bg-gradient-to-b from-white to-teal-50/50" />
+          </div>
+
+          <div className="relative grid grid-cols-[36%_24%_20%_20%]" role="table" aria-label="DueBlink compared with invoicing tools and ChatGPT" suppressHydrationWarning={true}>
+            {/* Header */}
+            <div className="p-4" role="columnheader" suppressHydrationWarning={true} />
+            <div className="pt-6 pb-4 px-3 text-center" role="columnheader" suppressHydrationWarning={true}>
+              <span className="inline-block text-[9px] font-black uppercase tracking-wider text-white px-2.5 py-1 rounded-full mb-2" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}>Built for this</span>
+              <p className="text-lg font-black bg-gradient-to-r from-[#245B92] to-[#20B8BE] bg-clip-text text-transparent" suppressHydrationWarning={true}>DueBlink</p>
             </div>
-          ))}
+            <div className="pt-6 pb-4 px-3 text-center flex flex-col items-center justify-end" role="columnheader" suppressHydrationWarning={true}>
+              <FileSpreadsheet className="w-5 h-5 text-slate-400 mb-1.5" />
+              <p className="text-[11px] font-black uppercase tracking-wider text-slate-500" suppressHydrationWarning={true}>Invoicing tools</p>
+            </div>
+            <div className="pt-6 pb-4 px-3 text-center flex flex-col items-center justify-end" role="columnheader" suppressHydrationWarning={true}>
+              <Bot className="w-5 h-5 text-slate-400 mb-1.5" />
+              <p className="text-[11px] font-black uppercase tracking-wider text-slate-500" suppressHydrationWarning={true}>ChatGPT</p>
+            </div>
+
+            {/* Rows */}
+            {COMPARISON_ROWS.map((row, rIdx) => {
+              const Icon = row.icon;
+              const line = rIdx < COMPARISON_ROWS.length - 1 ? 'border-b border-slate-100' : '';
+              return (
+                <React.Fragment key={rIdx}>
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: 0.3, delay: rIdx * 0.05 }}
+                    className={`flex items-start gap-3 py-4 pr-4 ${line}`}
+                    role="rowheader"
+                    suppressHydrationWarning={true}
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#245B92]/10 to-[#20B8BE]/15 flex items-center justify-center shrink-0" suppressHydrationWarning={true}>
+                      <Icon className="w-4 h-4 text-[#245B92]" />
+                    </div>
+                    <div className="min-w-0" suppressHydrationWarning={true}>
+                      <p className="text-sm font-black text-[#0F172A] leading-snug" suppressHydrationWarning={true}>
+                        {row.label}
+                        {row.only && (
+                          <span className="ml-2 align-middle inline-block text-[9px] font-black uppercase tracking-wider text-[#147D75] bg-teal-50 border border-teal-200 px-1.5 py-0.5 rounded-full" suppressHydrationWarning={true}>Only DueBlink</span>
+                        )}
+                      </p>
+                      {row.sub && <p className="text-xs text-slate-500 font-medium mt-0.5" suppressHydrationWarning={true}>{row.sub}</p>}
+                    </div>
+                  </motion.div>
+                  <div className={`flex flex-col items-center justify-center gap-1.5 px-3 py-4 text-center ${line} border-teal-100/70`} role="cell" suppressHydrationWarning={true}>
+                    <CompareMark s="yes" />
+                    <p className="text-xs font-bold text-[#147D75] leading-snug" suppressHydrationWarning={true}>{row.us}</p>
+                  </div>
+                  <div className={`flex flex-col items-center justify-center gap-1.5 px-3 py-4 text-center ${line}`} role="cell" suppressHydrationWarning={true}>
+                    <CompareMark s={row.tools.s} />
+                    <p className="text-xs font-medium text-slate-500 leading-snug" suppressHydrationWarning={true}>{row.tools.t}</p>
+                  </div>
+                  <div className={`flex flex-col items-center justify-center gap-1.5 px-3 py-4 text-center ${line}`} role="cell" suppressHydrationWarning={true}>
+                    <CompareMark s={row.gpt.s} />
+                    <p className="text-xs font-medium text-slate-500 leading-snug" suppressHydrationWarning={true}>{row.gpt.t}</p>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="hidden sm:block bg-white border border-slate-200 rounded-2xl shadow-3xs overflow-x-auto text-left" suppressHydrationWarning={true}>
-          <table className="w-full text-sm" suppressHydrationWarning={true}>
-            <thead suppressHydrationWarning={true}>
-              <tr className="border-b border-slate-100" suppressHydrationWarning={true}>
-                <th className="p-4 text-[10px] font-black uppercase tracking-wider text-slate-400 w-[34%]" suppressHydrationWarning={true}></th>
-                <th className="p-4 text-[11px] font-black uppercase tracking-wider text-white text-center" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }} suppressHydrationWarning={true}>DueBlink</th>
-                <th className="p-4 text-[11px] font-black uppercase tracking-wider text-slate-500 text-center" suppressHydrationWarning={true}>Invoicing tools</th>
-                <th className="p-4 text-[11px] font-black uppercase tracking-wider text-slate-500 text-center" suppressHydrationWarning={true}>ChatGPT</th>
-              </tr>
-            </thead>
-            <tbody suppressHydrationWarning={true}>
-              {COMPARISON_ROWS.map((row, rIdx) => (
-                <tr key={rIdx} className="border-b border-slate-100 last:border-b-0" suppressHydrationWarning={true}>
-                  <td className="p-4 font-bold text-[#0F172A]" suppressHydrationWarning={true}>{row.label}</td>
-                  <td className="p-4 text-center font-bold text-[#147D75] bg-teal-50/40" suppressHydrationWarning={true}>
-                    <span className="inline-flex items-center justify-center gap-1.5" suppressHydrationWarning={true}>
-                      <Check className="w-4 h-4 text-teal-500 shrink-0" suppressHydrationWarning={true} /> {row.us}
-                    </span>
-                  </td>
-                  <td className="p-4 text-center text-slate-500 font-medium" suppressHydrationWarning={true}>{row.tools}</td>
-                  <td className="p-4 text-center text-slate-500 font-medium" suppressHydrationWarning={true}>{row.gpt}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* Key */}
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>
+          <span className="inline-flex items-center gap-1.5"><CompareMark s="yes" small /> Does it</span>
+          <span className="inline-flex items-center gap-1.5"><CompareMark s="part" small /> Partly, or with extra effort</span>
+          <span className="inline-flex items-center gap-1.5"><CompareMark s="no" small /> Doesn&apos;t</span>
         </div>
-
       </div>
     </section>
 
