@@ -79,7 +79,21 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-4" suppressHydrationWarning={true}>
-          <span className="text-xs font-medium text-slate-400" suppressHydrationWarning={true}>© 2026 DueBlink. All rights reserved.</span>
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-xs font-medium text-slate-400" suppressHydrationWarning={true}>
+            <span suppressHydrationWarning={true}>© 2026 DueBlink. All rights reserved.</span>
+            <span className="hidden sm:inline text-slate-300" aria-hidden="true">·</span>
+            <span suppressHydrationWarning={true}>
+              Designed &amp; built by{' '}
+              <a
+                href="https://junedkazi.in"
+                target="_blank"
+                rel="noopener"
+                className="font-semibold text-slate-500 border-b border-current hover:text-[#245B92] transition-colors"
+              >
+                Juned Kazi
+              </a>
+            </span>
+          </div>
           <span className="text-xs font-medium text-slate-400 text-center sm:text-right" suppressHydrationWarning={true}>Built for the ones who'd rather get paid than chase payments.</span>
         </div>
 

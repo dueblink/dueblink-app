@@ -447,7 +447,7 @@ export async function POST(req: Request) {
         );
       } else {
         return new NextResponse(
-          "🤖 Blink\n📌 Status Update\n\n━━━━━━━━━━━━━━━━━━━━━━\n💡 Quick Summary\nNo active clients yet.\n\n━━━━━━━━━━━━━━━━━━━━━━\n📌 Important Information\n• Client List: Empty\n• Portfolio Status: Inactive\n\n━━━━━━━━━━━━━━━━━━━━━━\n✨ Blink Recommendation\nAdd your first client to unlock Blink AI Recovery Assistant and accelerate your payment recovery.\n\n━━━━━━━━━━━━━━━━━━━━━━\n🎯 Next Best Action\nAdd Your First Client",
+          "🤖 Blink\n📌 Status Update\n\n━━━━━━━━━━━━━━━━━━━━━━\n💡 Quick Summary\nNo active clients yet.\n\n━━━━━━━━━━━━━━━━━━━━━━\n📌 Important Information\n• Client List: Empty\n• Portfolio Status: Inactive\n\n━━━━━━━━━━━━━━━━━━━━━━\n✨ Blink Recommendation\nAdd your first client and Blink will write your first follow-up.\n\n━━━━━━━━━━━━━━━━━━━━━━\n🎯 Next Best Action\nAdd Your First Client",
           { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate' } }
         );
       }
@@ -530,7 +530,7 @@ export async function POST(req: Request) {
     // Base rules for every Blink answer. Each action below adds its own
     // short layout. The screen (FloatingRobot.tsx) turns these headings
     // into cards, so headings must stay exactly as written.
-    let systemPrompt = `You are Blink, DueBlink's payment recovery assistant for freelancers and small agencies.
+    let systemPrompt = `You are Blink, DueBlink's payment follow-up writer for Indian agencies, studios and consultants.
 Only use the live client data given to you. Never invent clients, amounts, dates, invoice numbers or reminder history.
 Paid clients never appear in recovery advice.
 
@@ -546,7 +546,7 @@ HOW EVERY ANSWER MUST LOOK:
 - CURRENCY: every amount already includes the client's own currency symbol (₹, $, € and so on). Copy it exactly. Never assume rupees, never convert currencies, never add different currencies together.
 - REMINDER HISTORY: never suggest a reminder that was already sent, and never restart the sequence with a "first" style message.`;
 
-    // The freelancer's own name, so emails Blink writes are signed by them.
+    // The owner's own name, so emails Blink writes are signed by them.
     const ownerName = String(
       userData.name || userData.displayName || authUser?.displayName || ""
     ).trim();

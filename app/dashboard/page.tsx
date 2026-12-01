@@ -551,15 +551,6 @@ export default function DashboardPage() {
     return "Juned";
   };
 
-  const handleSummarizeOutstanding = () => {
-    if (!isPro) {
-      setUpgradeModalOpen(true);
-      return;
-    }
-    setRobotAction('summarize');
-    setRobotActionNonce((n) => n + 1);
-  };
-
   const recommendation = clients.filter(c => c.status === 'Pending').sort((a, b) => Number(a.amount || 0) - Number(b.amount || 0)).pop();
 
   // Whole calendar days late, counted in India time — the same way Blink
