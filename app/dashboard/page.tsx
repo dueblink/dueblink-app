@@ -115,6 +115,102 @@ export default function DashboardPage() {
   
   const [activeTab, setActiveTab] = useState<'overview' | 'settings'>('overview');
 
+  // ============================================================
+  // SEND FROM YOUR GMAIL (Account & Settings)
+  // ============================================================
+  const [gmail, setGmail] = useState<{ loaded: boolean; available: boolean; connected: boolean; email: string; status: string | null }>({
+    loaded: false, available: false, connected: false, email: '', status: null,
+  });
+  useEffect(() => {
+    if (activeTab === 'settings' && !gmail.loaded && user) loadGmailStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, user]);
+  const [gmailBusy, setGmailBusy] = useState<'' | 'connect' | 'test' | 'disconnect'>('');
+  const [gmailNotice, setGmailNotice] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
+
+  const gmailFetch = async (path: string, method: 'GET' | 'POST') => {
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) throw new Error('Please log in again.');
+    const response = await fetch(path, { method, headers: { Authorization: `Bearer ${idToken}` } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+    return data;
+  };
+
+  const loadGmailStatus = async () => {
+    try {
+      const data = await gmailFetch('/api/gmail/status', 'GET');
+      setGmail({ loaded: true, available: !!data.available, connected: !!data.connected, email: data.email || '', status: data.status || null });
+    } catch {
+      setGmail((g) => ({ ...g, loaded: true }));
+    }
+  };
+
+  const connectGmail = async () => {
+    setGmailBusy('connect');
+    setGmailNotice(null);
+    try {
+      const data = await gmailFetch('/api/gmail/connect', 'POST');
+      track('gmail_connect_start');
+      window.location.href = data.url;
+    } catch (e: any) {
+      setGmailNotice({ tone: 'bad', text: e?.message || 'Could not start. Please try again.' });
+      setGmailBusy('');
+    }
+  };
+
+  const testGmail = async () => {
+    setGmailBusy('test');
+    setGmailNotice(null);
+    try {
+      const data = await gmailFetch('/api/gmail/test', 'POST');
+      setGmailNotice({ tone: 'good', text: `Test email sent to ${data.sentTo}. Check your inbox.` });
+    } catch (e: any) {
+      setGmailNotice({ tone: 'bad', text: e?.message || 'Could not send the test.' });
+      loadGmailStatus();
+    } finally {
+      setGmailBusy('');
+    }
+  };
+
+  const disconnectGmail = async () => {
+    setGmailBusy('disconnect');
+    setGmailNotice(null);
+    try {
+      await gmailFetch('/api/gmail/disconnect', 'POST');
+      track('gmail_disconnect');
+      setGmail((g) => ({ ...g, connected: false, email: '', status: null }));
+      setGmailNotice({ tone: 'good', text: 'Gmail disconnected. Reminders will go out from DueBlink again.' });
+    } catch (e: any) {
+      setGmailNotice({ tone: 'bad', text: e?.message || 'Could not disconnect.' });
+    } finally {
+      setGmailBusy('');
+    }
+  };
+
+  // Back from Google's screen: open Settings and say how it went.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const result = params.get('gmail');
+      if (!result) return;
+      setActiveTab('settings');
+      const messages: Record<string, { tone: 'good' | 'bad'; text: string }> = {
+        connected: { tone: 'good', text: 'Gmail connected. Your automatic reminders will now go from your own Gmail.' },
+        cancelled: { tone: 'bad', text: 'Gmail was not connected (you cancelled on Google\u2019s screen).' },
+        'no-permission': { tone: 'bad', text: 'Please tick \u201cSend email on your behalf\u201d on Google\u2019s screen, otherwise DueBlink can\u2019t send from your Gmail.' },
+        error: { tone: 'bad', text: 'Gmail could not be connected. Please try again.' },
+      };
+      setGmailNotice(messages[result] || messages.error);
+      if (result === 'connected') track('gmail_connected');
+      params.delete('gmail');
+      const rest = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Pending' | 'Overdue' | 'Paid'>('All');
 
@@ -2753,6 +2849,68 @@ export default function DashboardPage() {
                   <input type="email" disabled value={user?.email || ''} className="w-full px-4 py-3 border border-slate-200 bg-slate-50 rounded-xl text-sm text-slate-600 cursor-not-allowed" />
                 </div>
               </div>
+            </div>
+
+            {/* SEND FROM YOUR GMAIL */}
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5" suppressHydrationWarning={true}>
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                <Mail className="text-[#245B92]" size={20} />
+                <h3 className="text-lg font-black text-slate-900">Send reminders from your Gmail</h3>
+              </div>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed">
+                Automatic reminders go to your clients from your own Gmail address, so they look exactly like an email you wrote. DueBlink can only send. It never reads your inbox.
+                {!isPro && ' Automatic reminders are a Pro feature.'}
+              </p>
+
+              {!gmail.loaded ? (
+                <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin" /> Checking…</div>
+              ) : gmail.connected ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-4">
+                  <div className="min-w-0">
+                    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${gmail.status === 'active' ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-rose-50 text-rose-600 border border-rose-200'}`}>
+                      {gmail.status === 'active' ? '\u25CF Connected' : '\u25CF Needs reconnecting'}
+                    </span>
+                    <p className="text-sm font-bold text-slate-900 mt-1.5 truncate">{gmail.email}</p>
+                    {gmail.status !== 'active' && (
+                      <p className="text-xs text-rose-600 font-medium mt-1">Google stopped the access. Reminders are going from DueBlink until you reconnect.</p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {gmail.status === 'active' ? (
+                      <button type="button" onClick={testGmail} disabled={gmailBusy !== ''} className="px-4 py-2 rounded-xl text-xs font-bold text-white hover:opacity-95 transition cursor-pointer disabled:opacity-60" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}>
+                        {gmailBusy === 'test' ? 'Sending…' : 'Send test email'}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={connectGmail} disabled={gmailBusy !== ''} className="px-4 py-2 rounded-xl text-xs font-bold text-white hover:opacity-95 transition cursor-pointer disabled:opacity-60" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}>
+                        {gmailBusy === 'connect' ? 'Opening Google…' : 'Reconnect'}
+                      </button>
+                    )}
+                    <button type="button" onClick={disconnectGmail} disabled={gmailBusy !== ''} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer disabled:opacity-60">
+                      {gmailBusy === 'disconnect' ? 'Disconnecting…' : 'Disconnect'}
+                    </button>
+                  </div>
+                </div>
+              ) : !gmail.available ? (
+                <p className="text-sm text-slate-500 font-medium">Coming soon.</p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={connectGmail}
+                  disabled={gmailBusy !== ''}
+                  className="inline-flex items-center gap-2.5 h-10 px-4 rounded-full border border-[#747775] bg-white text-sm font-medium text-[#1f1f1f] hover:bg-slate-50 transition cursor-pointer disabled:opacity-60"
+                  style={{ fontFamily: 'Roboto, Arial, sans-serif' }}
+                >
+                  {gmailBusy === 'connect' ? <Loader2 size={18} className="animate-spin" /> : (
+                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                  )}
+                  Continue with Google
+                </button>
+              )}
+
+              {gmailNotice && (
+                <p className={`text-xs font-bold ${gmailNotice.tone === 'good' ? 'text-teal-700' : 'text-rose-600'}`}>{gmailNotice.text}</p>
+              )}
+              <p className="text-[11px] text-slate-400 font-medium">Not connected? Reminders still go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">

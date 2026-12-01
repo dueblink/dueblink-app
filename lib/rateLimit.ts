@@ -85,3 +85,11 @@ export const replyLinkRateLimit = new Ratelimit({
   analytics: true,
   prefix: "dueblink:reply-link",
 });
+
+// Connect / disconnect / test Gmail (logged-in owners).
+export const gmailRateLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(20, "15 m"),
+  analytics: true,
+  prefix: "dueblink:gmail",
+});

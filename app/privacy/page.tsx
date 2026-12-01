@@ -62,6 +62,14 @@ export default function PrivacyPolicy() {
           </div>
 
           <div>
+            <h2 className="text-xl font-black text-[#0F172A] mt-8 mb-4">Gmail Connection (Optional)</h2>
+            <p>You can choose to connect your Gmail account so that DueBlink sends your payment reminders from your own email address. When you connect, Google asks for your permission. DueBlink requests only the permission to send email on your behalf (gmail.send) and to see your email address, so we know which account is connected.</p>
+            <p className="mt-3">DueBlink uses this access only to send the payment reminders you set up, to your own clients, and a test email when you ask for one. DueBlink cannot read, search, delete or change any email in your inbox. We store the access key in encrypted form, we never sell it or share it, and no person at DueBlink reads it. It is not used to train AI models or for advertising.</p>
+            <p className="mt-3">You can disconnect Gmail at any time in Account &amp; Settings, or from your Google Account security settings. When you disconnect, we delete the stored key and ask Google to cancel the permission.</p>
+            <p className="mt-3">DueBlink&apos;s use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-[#245B92] font-bold underline">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+          </div>
+
+          <div>
             <h2 className="text-xl font-black text-[#0F172A] mt-8 mb-4">4. Payments</h2>
             <p>Payments are securely processed through trusted third-party payment providers. DueBlink does not store your full credit or debit card details.</p>
           </div>

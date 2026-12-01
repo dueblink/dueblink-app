@@ -1806,6 +1806,105 @@ function reminderFrom(fromName?: string) {
     : EMAIL_FROM;
 }
 
+// The reminder email itself (HTML + plain text), shared by both ways
+// of sending it: DueBlink's own address (Resend) or the owner's Gmail.
+export function buildAutomatedReminderContent(opts: {
+  subject: string;
+  body: string;
+  paymentLink?: string;
+  // Footer line: "Reply to this email to reach the sender directly"
+  // (only when sent from DueBlink's address with a reply-to).
+  replyToShown?: boolean;
+  replyPageUrl?: string;
+}) {
+  const { subject, body, paymentLink, replyToShown, replyPageUrl } = opts;
+
+  // Paragraphs: a blank line starts a new paragraph, a single
+  // line break stays a line break (for the sign-off).
+  const paragraphs = String(body || "")
+    .trim()
+    .split(/\n\s*\n/)
+    .map((para) => escapeHtml(para.trim()).replace(/\n/g, "<br />"))
+    .filter(Boolean)
+    .map(
+      (para) =>
+        `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#1E293B;">${para}</p>`
+    )
+    .join("");
+
+  const safePaymentLink =
+    typeof paymentLink === "string" &&
+    /^https?:\/\//i.test(paymentLink.trim())
+      ? paymentLink.trim()
+      : "";
+
+  const paymentButton = safePaymentLink
+    ? `
+      <table border="0" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;">
+        <tr>
+          <td style="border-radius:8px;background:#159A9F;">
+            <a
+              href="${escapeHtml(safePaymentLink)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:8px;"
+            >
+              Pay Now
+            </a>
+          </td>
+        </tr>
+      </table>
+    `
+    : "";
+
+  const safeReplyPageUrl =
+    typeof replyPageUrl === "string" &&
+    /^https:\/\/(www\.)?dueblink\.com\/p\/[a-zA-Z0-9]{12}$/.test(replyPageUrl.trim())
+      ? replyPageUrl.trim()
+      : "";
+
+  // A small, quiet line under the button, so it still reads like a
+  // personal email: the client can answer without writing a reply.
+  const replyPageLine = safeReplyPageUrl
+    ? `<p style="margin:${safePaymentLink ? "0" : "8px"} 0 20px;font-size:13px;line-height:1.6;color:#475569;">Can't pay today? <a href="${escapeHtml(safeReplyPageUrl)}" target="_blank" rel="noopener noreferrer" style="color:#159A9F;font-weight:700;text-decoration:underline;">Tell me when you can, in one tap</a></p>`
+    : "";
+
+  const text = `${String(body || "").trim()}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}${safeReplyPageUrl ? `\n\nCan't pay today? Tell me when you can: ${safeReplyPageUrl}` : ""}`;
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>${escapeHtml(subject)}</title>
+    </head>
+    <body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
+        <tr>
+          <td align="left" style="padding:24px 20px;">
+            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;">
+              <tr>
+                <td>
+                  ${paragraphs}
+                  ${paymentButton}
+                  ${replyPageLine}
+                  <p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8;">
+                    ${replyToShown ? "Sent with DueBlink. Reply to this email to reach the sender directly." : "Sent with DueBlink."}
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+
+  return { html, text };
+}
+
 export async function sendAutomatedReminderEmail(
   toEmail: string,
   subject: string,
@@ -1818,94 +1917,23 @@ export async function sendAutomatedReminderEmail(
 ) {
   try {
     const resend = getResendClient();
-
-    // Paragraphs: a blank line starts a new paragraph, a single
-    // line break stays a line break (for the sign-off).
-    const paragraphs = String(body || "")
-      .trim()
-      .split(/\n\s*\n/)
-      .map((para) => escapeHtml(para.trim()).replace(/\n/g, "<br />"))
-      .filter(Boolean)
-      .map(
-        (para) =>
-          `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#1E293B;">${para}</p>`
-      )
-      .join("");
-
-    const safePaymentLink =
-      typeof paymentLink === "string" &&
-      /^https?:\/\//i.test(paymentLink.trim())
-        ? paymentLink.trim()
-        : "";
-
-    const paymentButton = safePaymentLink
-      ? `
-        <table border="0" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;">
-          <tr>
-            <td style="border-radius:8px;background:#159A9F;">
-              <a
-                href="${escapeHtml(safePaymentLink)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:8px;"
-              >
-                Pay Now
-              </a>
-            </td>
-          </tr>
-        </table>
-      `
-      : "";
-
-    const safeReplyPageUrl =
-      typeof replyPageUrl === "string" &&
-      /^https:\/\/(www\.)?dueblink\.com\/p\/[a-zA-Z0-9]{12}$/.test(replyPageUrl.trim())
-        ? replyPageUrl.trim()
-        : "";
-
-    // A small, quiet line under the button, so it still reads like a
-    // personal email: the client can answer without writing a reply.
-    const replyPageLine = safeReplyPageUrl
-      ? `<p style="margin:${safePaymentLink ? "0" : "8px"} 0 20px;font-size:13px;line-height:1.6;color:#475569;">Can't pay today? <a href="${escapeHtml(safeReplyPageUrl)}" target="_blank" rel="noopener noreferrer" style="color:#159A9F;font-weight:700;text-decoration:underline;">Tell me when you can, in one tap</a></p>`
-      : "";
+    const hasReplyTo = Boolean(replyTo && replyTo.trim());
+    const { html, text } = buildAutomatedReminderContent({
+      subject,
+      body,
+      paymentLink,
+      replyToShown: hasReplyTo,
+      replyPageUrl,
+    });
 
     const data = await resend.emails.send({
       from: reminderFrom(fromName),
       to: [toEmail],
-      ...(replyTo && replyTo.trim() ? { replyTo: replyTo.trim() } : {}),
+      ...(hasReplyTo ? { replyTo: replyTo!.trim() } : {}),
       subject,
       // Plain-text copy too: looks personal and helps delivery.
-      text: `${String(body || "").trim()}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}${safeReplyPageUrl ? `\n\nCan't pay today? Tell me when you can: ${safeReplyPageUrl}` : ""}`,
-      html: `
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>${escapeHtml(subject)}</title>
-        </head>
-        <body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
-          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#ffffff;">
-            <tr>
-              <td align="left" style="padding:24px 20px;">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;">
-                  <tr>
-                    <td>
-                      ${paragraphs}
-                      ${paymentButton}
-                      ${replyPageLine}
-                      <p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8;">
-                        ${replyTo && replyTo.trim() ? "Sent with DueBlink. Reply to this email to reach the sender directly." : "Sent with DueBlink."}
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </body>
-        </html>
-      `,
+      text,
+      html,
     });
 
     return {

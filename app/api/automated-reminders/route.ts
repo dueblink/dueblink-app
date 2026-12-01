@@ -3,11 +3,13 @@ import { getAdminDb } from "@/lib/firebaseAdmin";
 import { getAdminAuth } from "@/lib/firebaseAdminAuth";
 import { createPaymentActionToken } from "@/lib/paymentActionToken";
 import { getOrCreateReplyCode, replyUrl } from "@/lib/replyCode";
+import { sendViaGmail } from "@/lib/gmail";
 import { generateEmailReminder } from "@/lib/generateReminder";
 import { finalReminderNote, formatAmountWithCurrency, formatDueDateLong } from "@/lib/reminderRules";
 import {
   sendAutomatedReminderEmail,
   sendOwnerPaymentStatusEmail,
+  buildAutomatedReminderContent,
   sendProExpiryReminderEmail,
 } from "@/lib/emailService";
 import { FieldValue } from "firebase-admin/firestore";
@@ -283,6 +285,8 @@ export async function GET(request: Request) {
     const results = [];
 
     const ownerProStatus = new Map<string, boolean>();
+    // false = this owner has no working Gmail connection (skip it).
+    const ownerGmailAllowed = new Map<string, boolean>();
 
     for (const client of eligibleClients) {
       if (!client || !client.reminderStage) {
@@ -397,16 +401,47 @@ export async function GET(request: Request) {
         // Send the email — now with the payment link (so the "Pay Now"
         // button actually renders) and the owner's email as reply-to
         // (so a client hitting "Reply" reaches the freelancer, not no-reply@).
-        const sendResult = await sendAutomatedReminderEmail(
-          client.email,
-          generatedEmail.email_subject,
-          generatedEmail.email_body,
-          client.paymentLink,
-          ownerEmail || undefined,
-          // Shown as the sender: "Juned Kazi via DueBlink".
-          owner.name,
-          replyPageUrl
-        );
+        // Owner connected Gmail -> send from their own address.
+        // Otherwise, or if Gmail fails, send the normal way.
+        let sendResult: { success: boolean } = { success: false };
+        let sentVia: "gmail" | "dueblink" = "dueblink";
+
+        if (ownerGmailAllowed.get(client.userId) !== false) {
+          const content = buildAutomatedReminderContent({
+            subject: generatedEmail.email_subject,
+            body: generatedEmail.email_body,
+            paymentLink: client.paymentLink,
+            replyToShown: false,
+            replyPageUrl,
+          });
+          const gmailResult = await sendViaGmail(client.userId, {
+            fromName: owner.name,
+            to: client.email,
+            subject: generatedEmail.email_subject,
+            html: content.html,
+            text: content.text,
+          });
+          if (gmailResult.success) {
+            sendResult = { success: true };
+            sentVia = "gmail";
+          } else {
+            // Not connected or broken: don't try Gmail again this run.
+            ownerGmailAllowed.set(client.userId, false);
+          }
+        }
+
+        if (!sendResult.success) {
+          sendResult = await sendAutomatedReminderEmail(
+            client.email,
+            generatedEmail.email_subject,
+            generatedEmail.email_body,
+            client.paymentLink,
+            ownerEmail || undefined,
+            // Shown as the sender: "Juned Kazi via DueBlink".
+            owner.name,
+            replyPageUrl
+          );
+        }
 
         if (!sendResult.success) {
           results.push({
@@ -435,6 +470,7 @@ export async function GET(request: Request) {
             email_subject: generatedEmail.email_subject,
             email_body: generatedEmail.email_body,
             paymentLink: client.paymentLink || "",
+            sentVia,
             sentAt: new Date(),
           }),
         });
