@@ -14,9 +14,9 @@ const inter = Inter({
 
 const SITE_URL = "https://www.dueblink.com";
 
-const TITLE = "DueBlink – AI Payment Reminders for Freelancers & Small Businesses";
+const TITLE = "DueBlink – Get Paid for Every Project | For Agencies, Studios & Consultants";
 const DESCRIPTION =
-  "Get paid on time. DueBlink writes polite payment reminders for email and WhatsApp and follows up automatically when clients go quiet, for freelancers, agencies and small businesses.";
+  "DueBlink tracks who owes you, follows up on WhatsApp and email on time, and tells you what to do when a client goes quiet. Built for Indian agencies, studios and consultants.";
 
 export const metadata: Metadata = {
   // Lets every page use short paths like "/pricing" for its links and images.
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
     "WhatsApp payment reminder",
     "payment reminder email",
     "how to ask client for payment",
-    "freelancer payment reminders",
-    "small business payment reminders",
+    "agency payment follow up",
+    "client payment reminder for agencies",
     "late payment follow up",
     "DueBlink",
   ],
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description:
-      "Polite payment reminders for email and WhatsApp that follow up for you, step by step. Free to start.",
+      "Get paid for every project. DueBlink follows up with your clients on WhatsApp and email, for agencies, studios and consultants. Free to start.",
     url: SITE_URL,
     type: "website",
     siteName: "DueBlink",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "Polite payment reminders for email and WhatsApp that follow up for you, step by step.",
+      "Get paid for every project. DueBlink follows up with your clients on WhatsApp and email, for agencies, studios and consultants.",
     images: ["/og-image.png"],
   },
 

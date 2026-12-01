@@ -7,7 +7,7 @@ import HomeClient from './HomeClient';
 export const metadata = pageMetadata({
   title: 'DueBlink – Get Your Pending Client Payments Paid',
   description:
-    "DueBlink tracks who owes you, sends polite payment reminders on WhatsApp and email on time, and tells you what to do when a client goes quiet. For small service businesses in India: agencies, studios and consultants. Free to start.",
+    "DueBlink tracks who owes you, sends polite payment reminders on WhatsApp and email on time, and tells you what to do when a client goes quiet. For Indian agencies, studios and consultants. Free to start.",
   path: '/',
 });
 
@@ -53,7 +53,7 @@ const schema = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web browser',
       description:
-        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for small service businesses in India: agencies, studios and consultants.',
+        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for Indian agencies, studios and consultants.',
       featureList: [
         'AI payment reminder generator for WhatsApp and email',
         'Hindi and Hinglish payment reminder templates',

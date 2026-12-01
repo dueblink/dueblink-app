@@ -820,7 +820,7 @@ return (
           </h1>
 
           <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl mx-auto leading-relaxed" suppressHydrationWarning={true}>
-            Get your pending client payments paid. For small service businesses in India.
+            Get your pending client payments paid. For agencies, studios and consultants in India.
           </p>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">

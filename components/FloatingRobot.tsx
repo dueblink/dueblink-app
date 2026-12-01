@@ -1035,7 +1035,7 @@ export default function FloatingRobot({
         'automated-reminders': "Your automatic follow-ups run for you, step by step.",
         'dashboard-preview': "Your payment recovery activity, all in one place.",
         'reminder-examples': "See reminders for different payment stages.",
-        'built-for': "Built for freelancers and small businesses.",
+        'built-for': "Built for agencies, studios and consultants.",
         'comparison': "See how DueBlink compares to other tools.",
         'pricing': "Your Pro plan unlocks the full recovery toolkit.",
         'faq': "Find quick answers to common questions.",
@@ -1050,7 +1050,7 @@ export default function FloatingRobot({
         'automated-reminders': "With Pro, DueBlink follows up for you automatically.",
         'dashboard-preview': "Manage your clients and payment activity here.",
         'reminder-examples': "See examples for different payment stages.",
-        'built-for': "Built for freelancers and small businesses.",
+        'built-for': "Built for agencies, studios and consultants.",
         'comparison': "See how DueBlink compares to other tools.",
         'pricing': "Upgrade when you need automatic follow-ups.",
         'faq': "Find quick answers to common questions.",
@@ -1065,7 +1065,7 @@ export default function FloatingRobot({
         'automated-reminders': "Client ignoring you? DueBlink follows up step by step.",
         'dashboard-preview': "Your payment recovery workspace.",
         'reminder-examples': "See reminders for different payment stages.",
-        'built-for': "Built for freelancers and small businesses.",
+        'built-for': "Built for agencies, studios and consultants.",
         'comparison': "See how DueBlink compares to other tools.",
         'pricing': "Start free, then upgrade when you need more.",
         'faq': "Find quick answers to common questions.",
@@ -1541,6 +1541,8 @@ export default function FloatingRobot({
     setClientPickerAction(null);
     setAllClientsPaid(false);
     setReturnTo(null);
+    // No robot menu on the dashboard: Back simply closes Blink.
+    if (hideLauncher) setIsExpanded(false);
   };
 
   // Unpaid clients, most urgent first (most days late, then biggest amount).
@@ -1948,7 +1950,7 @@ export default function FloatingRobot({
                     </motion.button>
 
                     <button 
-                      onClick={() => { setAiResponse(null); setActiveActionName(null); setActiveActionId(null); setSelectedClientId(null); setClientPickerAction(null); setAllClientsPaid(false); }}
+                      onClick={() => { setAiResponse(null); setActiveActionName(null); setActiveActionId(null); setSelectedClientId(null); setClientPickerAction(null); setAllClientsPaid(false); if (hideLauncher) setIsExpanded(false); }}
                       className="w-full py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-[11px] hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-1"
                     >
                       <ArrowLeft size={12} /> Back
@@ -2849,10 +2851,10 @@ export default function FloatingRobot({
 
                 {true && (
                 <button 
-                  onClick={() => { setAiResponse(null); setActiveActionName(null); setActiveActionId(null); setSelectedClientId(null); setClientPickerAction(null); setAllClientsPaid(false); setReturnTo(null); }}
+                  onClick={() => { setAiResponse(null); setActiveActionName(null); setActiveActionId(null); setSelectedClientId(null); setClientPickerAction(null); setAllClientsPaid(false); setReturnTo(null); if (hideLauncher) setIsExpanded(false); }}
                   className="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-[10px] sm:text-[11px] hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-1 mt-1"
                 >
-                  <ArrowLeft size={12} /> Back to Quick Actions
+                  <ArrowLeft size={12} /> {hideLauncher ? 'Close' : 'Back to Quick Actions'}
                 </button>
                 )}
               </div>

@@ -137,10 +137,11 @@ export default function DashboardPage() {
   // ============================================================
   const [userType, setUserType] = useState<string | null | undefined>(undefined);
   const USER_TYPES: { value: string; label: string }[] = [
-    { value: 'freelancer', label: 'Freelancer' },
     { value: 'agency', label: 'Agency / studio' },
-    { value: 'creator', label: 'Creator / UGC' },
     { value: 'consultant', label: 'Consultant / coach' },
+    { value: 'interior', label: 'Interior designer / architect' },
+    { value: 'freelancer', label: 'Freelancer' },
+    { value: 'creator', label: 'Creator / UGC' },
     { value: 'small_business', label: 'Small business / shop' },
     { value: 'tutor', label: 'Tutor / classes' },
     { value: 'other', label: 'Other' },
@@ -1366,7 +1367,7 @@ export default function DashboardPage() {
               <div className="space-y-2" suppressHydrationWarning={true}>
                 <h3 className="text-xl font-black text-slate-900" suppressHydrationWarning={true}>Cancel Pro Subscription?</h3>
                 <p className="text-sm font-medium text-slate-500 leading-relaxed" suppressHydrationWarning={true}>
-                  Are you sure you want to cancel? You will lose access to the <span className="font-bold text-slate-700">Pro Recovery Assistant</span> and unlimited client recovery tools.
+                  Are you sure you want to cancel? You will lose <span className="font-bold text-slate-700">automatic follow-ups</span> and the Blink writer.
                 </p>
               </div>
 
@@ -2522,7 +2523,8 @@ export default function DashboardPage() {
                                 })()}
                               </div>
 
-                              {isPro && (
+                              {/* Only for clients who still owe money */}
+                              {isPro && c.status !== 'Paid' && c.status !== 'Written off' && (
                                 <div className="mt-3 flex justify-end" suppressHydrationWarning={true}>
                                   <button 
                                     onClick={() => { setRobotActionClientId(c.id); setRobotAction('recommend'); setRobotActionNonce((n) => n + 1); }} 

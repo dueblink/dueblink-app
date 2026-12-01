@@ -18,6 +18,11 @@ import { doc, getDoc, updateDoc, collection, query, where, onSnapshot } from 'fi
 import { getSeasonalPricing, NORMAL_PRICES, EARLY_OFFER } from '@/lib/seasonalPricing';
 import { REMINDER_LANGUAGES } from '@/lib/reminderRules';
 import { track } from '@/lib/track';
+import dynamic from 'next/dynamic';
+
+// Blink chat on the homepage. Loaded after the page shows, so the big
+// chat code never slows down the first view.
+const FloatingRobot = dynamic(() => import('@/components/FloatingRobot'), { ssr: false });
 
 // --- SCROLL REVEAL ---
 // Wraps any block of content and, as it scrolls into view, fades and
@@ -1222,7 +1227,7 @@ export default function LandingPage() {
     >
       DueBlink tracks who owes you, follows up on time, and tells you what to do when a client goes quiet.
       <br className="hidden sm:block" />
-      {" "}For small service businesses in India: agencies, studios, consultants.
+      {" "}For Indian agencies, studios and consultants.
     </motion.p>
 
     {/* CTA */}
@@ -2444,7 +2449,7 @@ export default function LandingPage() {
         </svg>
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>Built For</h2>
-        <p className="text-sm sm:text-base text-slate-500 font-medium" suppressHydrationWarning={true}>If clients owe you money, DueBlink is built for you.</p>
+        <p className="text-sm sm:text-base text-slate-500 font-medium" suppressHydrationWarning={true}>For teams that do project or monthly work for business clients.</p>
       </div>
 
       <motion.div 
@@ -2582,7 +2587,7 @@ export default function LandingPage() {
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-black tracking-tight">Your Pro Plan is Active</h3>
-            <p className="text-xs text-slate-300 font-medium">You have full access to unlimited AI reminders, the AI Recovery Assistant, and priority workflows.</p>
+            <p className="text-xs text-slate-300 font-medium">You have full access to automatic follow-ups, unlimited AI reminders and the Blink writer.</p>
         </div>
         <button 
           onClick={() => router.push('/dashboard')}
@@ -2892,7 +2897,7 @@ export default function LandingPage() {
         </div>
           
         {!user && (
-          <p className="mt-3 text-xs font-medium text-white/80" suppressHydrationWarning={true}>No signup required • Generate your first AI reminder in seconds.</p>
+          <p className="mt-3 text-xs font-medium text-white/80" suppressHydrationWarning={true}>Free to start • Add your first client in 2 minutes.</p>
         )}
       </div>
   </div>
@@ -2967,6 +2972,8 @@ export default function LandingPage() {
     >
       <ChevronDown className={`w-5 h-5 transition-transform duration-200 ${isAtTop ? '' : 'rotate-180'}`} suppressHydrationWarning={true} />
     </button>
+
+    <FloatingRobot />
 
 
 </div>
