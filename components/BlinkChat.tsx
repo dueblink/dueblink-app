@@ -17,7 +17,7 @@ const STORAGE_KEY = 'dueblink_blink_chat_v1';
 const MAX_QUESTION = 300;
 
 const GREETING =
-  "👋 Hey! I'm Blink. I help freelancers and small businesses get paid on time, without awkward follow-ups. Ask me anything about DueBlink: pricing, reminders, WhatsApp, anything!";
+  "👋 Hey! I'm Blink. I help agencies, studios and consultants get paid for their projects on time, without awkward follow-ups. Ask me anything about DueBlink: pricing, reminders, WhatsApp, anything!";
 
 const SUGGESTIONS = [
   'How does DueBlink work?',

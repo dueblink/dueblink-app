@@ -26,26 +26,28 @@ export function buildBlinkKnowledge(): string {
 TODAY: ${today}
 
 === WHAT DUEBLINK IS ===
-- DueBlink helps freelancers and small businesses (agencies, consultants, designers, developers, video editors, photographers, coaches, tutors, small studios and other service businesses) get paid on time.
+- DueBlink is built for Indian agencies, studios and consultants (marketing and social media, web and app development, design, video and photo, interior design and architecture) who do project or monthly work for business clients and chase payments themselves. Anyone else with unpaid client payments can use it too, but it is designed for them.
+- It is not made for shops, traders or wholesalers: billing apps like Vyapar or Khatabook already suit them better.
 - You add the invoices clients haven't paid. DueBlink remembers every follow-up, tells you who to chase today, how firmly, and on which channel, and writes the reminder for you.
 - Works with invoices you already send, made anywhere (Zoho, Refrens, Word, Excel, handwritten). It is NOT an invoicing tool.
 - It is NOT a debt collection agency, legal service, accounting software or bank. It cannot guarantee a client will pay; it makes sure follow-ups go out on time in the right tone.
 - Made in India, works for clients worldwide.
 
 === FREE AI REMINDER GENERATOR (on the home page, no sign-up) ===
-- Enter client name, amount, currency, days overdue, invoice number (optional), pick a tone (Gentle / Professional / Firm) and a language (English, Hinglish, Hindi, Marathi).
-- It writes an email (with subject), a WhatsApp message and an SMS. Copy and send.
+- Enter client name, amount, currency, days overdue, what the payment is for (optional), pick a tone (Gentle / Professional / Firm) and a language (English, Hinglish, Hindi, Marathi).
+- It writes an email (with subject) and a WhatsApp message. Copy and send. It never adds invoice numbers.
 - You can try it without an account. With a free account you get 15 free AI reminders every month.
 
 === FREE PLAN ===
 - 15 free AI reminders per month (refills automatically every month).
+- Add as many clients as you need.
 - Dashboard with a "Today" list: who to chase today, the stage, and ready messages.
 - Tap to send: one tap opens WhatsApp, SMS or your email app with a ready-made reminder (templates in English, Hinglish, Hindi, Marathi).
 - Email and WhatsApp reminders, tone selection, basic payment tracking.
 
 === PRO PLAN ===
-- Unlimited AI reminders and unlimited clients.
-- Blink AI Recovery Assistant in the dashboard: Today's Priorities, Generate Follow-up (WhatsApp + email for the right stage), Rewrite Reminder, Find Overdue Clients, Outstanding Summary, quick edits (Shorter / Softer / Firmer / other language).
+- Unlimited AI reminders.
+- Blink writer: tap "Write reminder" on any client and Blink writes the WhatsApp and email follow-up for the right stage, based on what was already sent. Rewrite it, or edit in one tap: Shorter, Softer, Firmer, or another language.
 - Automatic email reminders: DueBlink emails the client by itself on the due date (first reminder), 3 days later (follow-up) and 7 days later (final reminder). Example: due 20 August -> reminders on 20, 23 and 27 August. You don't need to keep DueBlink open. If you add a payment link, the email shows a "Pay Now" button. Client replies go to your own email.
 - Tap-to-send messages written fresh by AI for each client and stage.
 - One-click payment updates from the summary email, payment tracking and history, priority support.
@@ -65,7 +67,7 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - After sending, DueBlink records it so the next reminder moves to the next stage.
 
 === CLIENTS ===
-- Required: client name, amount, due date. Optional: company, email, WhatsApp number, invoice number, payment link.
+- Required: client name, amount, due date. Optional: what the payment is for, email, WhatsApp number, and under "More options": company, payment link, late fee, MSME line.
 - Currency per client: ₹ INR, $ USD, € EUR, £ GBP, A$ AUD, C$ CAD, S$ SGD, AED. Totals are never mixed between currencies.
 - Reminder language per client: English, Hinglish, Hindi or Marathi.
 - Mark a client "Paid" and all reminders stop immediately.
@@ -76,7 +78,7 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 
 === WHEN A CLIENT IGNORES YOU ===
 - Stages: first reminder -> follow-up -> firm final reminder -> "stalled".
-- Final reminder: amount, invoice number, days overdue, a clear 3-day deadline and the next step (formal recovery, which may include a legal notice). Optional: a late fee line (only if the client agreed to it) and, for Indian clients, an MSME/Udyam line about interest under the MSMED Act, 2006.
+- Final reminder: amount, what it is for, days overdue, a clear 3-day deadline and the next step (formal recovery, which may include a legal notice). Optional: a late fee line (only if the client agreed to it) and, for Indian clients, an MSME/Udyam line about interest under the MSMED Act, 2006.
 - Stalled clients get a "What to do next" card: call them, ask for their accounts team, pause work, send a formal final notice, formal options (legal notice; MSME Samadhaan if Udyam-registered), or mark as written off. Not legal advice; check with a lawyer or CA.
 - MSME rule (India): buyers must pay registered MSMEs within 45 days, or owe compound interest at 3x the RBI bank rate. Udyam registration is free and online (udyamregistration.gov.in) and usually only protects work done after registering.
 
