@@ -570,7 +570,7 @@ ${NATURAL_WRITING_RULES}`;
       if (action === "welcome_pro") {
         // Fixed text: no AI needed, so it opens instantly.
         return instantResponse(
-          "🤖 Blink\n📌 Welcome Pro\n\n━━━━━━━━━━━━━━━━━━━━━━\n💡 Quick Summary\nYour Pro recovery workspace is fully active.\n\n━━━━━━━━━━━━━━━━━━━━━━\n📌 Important Information\n• Status: Pro Active\n• Features: Unlimited AI Reminders & Assistant\n• Command Center: Ready\n\n━━━━━━━━━━━━━━━━━━━━━━\n✨ Blink Recommendation\nStart with Today's Priorities to see who to chase first.\n\n━━━━━━━━━━━━━━━━━━━━━━\n🎯 Next Best Action\nChoose a quick action below to begin recovering payments."
+          "🤖 Blink\n📌 Welcome Pro\n\n━━━━━━━━━━━━━━━━━━━━━━\n💡 Quick Summary\nDueBlink Pro is on.\n\n━━━━━━━━━━━━━━━━━━━━━━\n📌 Important Information\n• Status: Pro Active\n• Automatic follow-ups: day 0, 3 and 7\n• Blink writer: unlimited AI reminders\n\n━━━━━━━━━━━━━━━━━━━━━━\n✨ Blink Recommendation\nStart with Today's Priorities to see who to chase first.\n\n━━━━━━━━━━━━━━━━━━━━━━\n🎯 Next Best Action\nUse Ask Blink on your dashboard, or tap Send on WhatsApp in your Today list."
         );
       } else if (action === "recommend") {
         const targetClient =

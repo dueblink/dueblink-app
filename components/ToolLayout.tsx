@@ -121,8 +121,8 @@ export function ToolNav() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
-      <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
+    <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
 
         <motion.div
           whileHover={{ scale: 1.03 }}
@@ -206,7 +206,7 @@ export function ToolNav() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="pointer-events-auto md:hidden max-w-7xl mx-auto mt-2 rounded-2xl border border-slate-100 bg-white px-6 py-6 space-y-4 shadow-xl overflow-hidden"
+            className="md:hidden border-t border-slate-100 bg-white px-6 py-6 space-y-4 shadow-lg overflow-hidden"
           >
             <div className="flex flex-col space-y-3 font-bold text-slate-700">
               <button onClick={() => { router.push('/pricing'); setMobileMenuOpen(false); }} className="text-left py-2 px-3 rounded-lg text-[#1E293B] hover:bg-slate-50 font-bold">Pricing</button>

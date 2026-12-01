@@ -311,7 +311,7 @@ export default function InterestCalculatorClient() {
             <Percent className="w-8 h-8 mx-auto text-white/90" />
             <h2 className="text-xl sm:text-2xl font-black" suppressHydrationWarning={true}>Get paid before interest is even needed.</h2>
             <p className="text-sm text-white/85 font-medium max-w-md mx-auto" suppressHydrationWarning={true}>
-              DueBlink reminds your clients before and after the due date, step by step, so payments come in on time and you never have to chase by hand.
+              DueBlink follows up on the due date, day 3 and day 7, and your client can reply in one tap: pay or promise a date.
             </p>
             <motion.button
               whileHover={{ scale: 1.02 }}

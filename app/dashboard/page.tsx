@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2 } from 'lucide-react';
+import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2, Target, Wallet } from 'lucide-react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { addDoc, collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { formatAmountWithCurrency, normalizeLanguage, finalReminderNote, msmeApplies, isIndianCurrency, formatTotalsByCurrency, guessDefaultCurrency, getCurrencySymbol } from '@/lib/reminderRules';
@@ -218,6 +218,9 @@ export default function DashboardPage() {
   const [clientToDelete, setClientToDelete] = useState<any | null>(null);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // The client just marked as paid, so the banner can offer "Undo".
+  const [undoPaidClient, setUndoPaidClient] = useState<any | null>(null);
+  const undoPaidTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -824,6 +827,7 @@ export default function DashboardPage() {
       written_off: 'Marked as written off',
       written_off_undo: 'Written off undone, back to pending',
       paid: 'Payment received. Marked as paid',
+      paid_undo: 'Marked paid by mistake, back to pending',
     };
     const activity = Array.isArray(c.activity) ? c.activity : [];
     activity.forEach((a: any, i: number) => {
@@ -883,6 +887,60 @@ export default function DashboardPage() {
 
   // Written off: the user has given up on this payment. The client leaves
   // the Today list and the totals; "Undo" puts it back to pending.
+  // "Ask Blink" buttons on the dashboard (Pro). Free users see the upgrade popup.
+  const askBlink = (action: 'priorities' | 'recommend' | 'overdue' | 'summarize') => {
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+    setRobotActionClientId(null);
+    setRobotAction(action);
+    setRobotActionNonce((n) => n + 1);
+  };
+
+  // Mark paid from anywhere (Today, Stalled, Client replies, client list).
+  // Shows a banner with "Undo" for a few seconds, in case of a wrong tap.
+  const markClientPaid = async (c: any, extra: Record<string, any> = {}) => {
+    try {
+      await updateDoc(doc(db, 'clients', c.id), {
+        status: 'Paid',
+        paidAt: new Date().toISOString(),
+        ...extra,
+        activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }),
+      });
+      window.dispatchEvent(new Event('clients-updated'));
+      if (undoPaidTimer.current) clearTimeout(undoPaidTimer.current);
+      setUndoPaidClient(c);
+      setSuccessMessage(`${c.name} marked as paid. Reminders stopped.`);
+      undoPaidTimer.current = setTimeout(() => {
+        setSuccessMessage(null);
+        setUndoPaidClient(null);
+      }, 7000);
+    } catch {
+      setErrorMessage('Could not update the client. Please try again.');
+      setTimeout(() => setErrorMessage(null), 4000);
+    }
+  };
+
+  const undoMarkPaid = async () => {
+    const c = undoPaidClient;
+    if (!c) return;
+    if (undoPaidTimer.current) clearTimeout(undoPaidTimer.current);
+    setUndoPaidClient(null);
+    setSuccessMessage(null);
+    try {
+      await updateDoc(doc(db, 'clients', c.id), {
+        status: 'Pending',
+        paidAt: null,
+        activity: arrayUnion({ type: 'paid_undo', at: new Date().toISOString() }),
+      });
+      window.dispatchEvent(new Event('clients-updated'));
+    } catch {
+      setErrorMessage('Could not undo. Please try again.');
+      setTimeout(() => setErrorMessage(null), 4000);
+    }
+  };
+
   const markWrittenOff = async (c: any) => {
     const ok = window.confirm(`Mark ${c.name || 'this client'} as written off? It leaves your Today list and totals. You can undo this from the client list.`);
     if (!ok) return;
@@ -1635,8 +1693,8 @@ export default function DashboardPage() {
       />
 
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
-      <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
-        <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
           
           <motion.div 
             whileHover={{ scale: 1.02 }}
@@ -1721,7 +1779,7 @@ export default function DashboardPage() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="pointer-events-auto md:hidden max-w-7xl mx-auto mt-2 rounded-2xl border border-slate-100 bg-white px-6 py-6 space-y-4 shadow-xl overflow-hidden"
+              className="md:hidden border-t border-slate-100 bg-white px-6 py-6 space-y-4 shadow-lg overflow-hidden"
               suppressHydrationWarning={true}
             >
               <div className="flex flex-col space-y-3 font-bold text-slate-700">
@@ -1753,9 +1811,16 @@ export default function DashboardPage() {
                 <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">✓</div>
                 <p className="text-xs font-bold tracking-wide">{successMessage}</p>
               </div>
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => setSuccessMessage(null)} className="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer">
+              <div className="flex items-center gap-1 shrink-0">
+              {undoPaidClient && (
+                <button type="button" onClick={undoMarkPaid} className="text-xs font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-900 px-2 py-1 cursor-pointer">
+                  Undo
+                </button>
+              )}
+              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => { setSuccessMessage(null); setUndoPaidClient(null); }} className="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer">
                 <X size={16} />
               </motion.button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1813,7 +1878,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {!isPro && (
+            {!isPro && clients.length > 0 && (
               <div className="bg-gradient-to-r from-[#245B92] to-[#20B8BE] rounded-3xl p-6 text-white flex flex-col sm:flex-row justify-between items-center shadow-lg gap-4" suppressHydrationWarning={true}>
                 <div className="space-y-1 text-center sm:text-left" suppressHydrationWarning={true}>
                   <h2 className="text-lg font-black tracking-tight" suppressHydrationWarning={true}>{wasPro ? 'Your Pro Plan Has Ended' : 'Let DueBlink Follow Up For You'}</h2>
@@ -1858,6 +1923,73 @@ export default function DashboardPage() {
               </div>
 
             </header>
+
+            {/* NEW USER — add the first late invoice in 3 fields */}
+            {clients.length === 0 && (
+              <section className="p-5 sm:p-8 bg-white border border-[#2BB6A8]/30 rounded-3xl shadow-xs border-l-8 border-l-[#2BB6A8] space-y-5" suppressHydrationWarning={true}>
+                <div className="space-y-1" suppressHydrationWarning={true}>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900" suppressHydrationWarning={true}>Add your first late invoice</h2>
+                  <p className="text-sm text-slate-500 font-medium" suppressHydrationWarning={true}>
+                    Just 3 details. DueBlink tells you when to follow up and writes the reminder.
+                  </p>
+                </div>
+
+                <form onSubmit={handleAddFirstInvoice} className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end gap-3" suppressHydrationWarning={true}>
+                  <div className="space-y-1.5" suppressHydrationWarning={true}>
+                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Client</label>
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Rahul Mehta"
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-900"
+                      suppressHydrationWarning={true}
+                    />
+                  </div>
+                  <div className="space-y-1.5" suppressHydrationWarning={true}>
+                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Amount ({getCurrencySymbol(firstCurrency).trim()})</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={firstAmount ? Number(firstAmount).toLocaleString(firstCurrency === 'INR' ? 'en-IN' : 'en-US') : ''}
+                      onChange={(e) => setFirstAmount(e.target.value.replace(/[^0-9]/g, ''))}
+                      placeholder="25,000"
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-900"
+                      suppressHydrationWarning={true}
+                    />
+                  </div>
+                  <div className="space-y-1.5" suppressHydrationWarning={true}>
+                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Due date</label>
+                    <input
+                      type="date"
+                      value={firstDueDate}
+                      onChange={(e) => setFirstDueDate(e.target.value)}
+                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-700"
+                      suppressHydrationWarning={true}
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={firstSaving}
+                    className="sm:col-span-3 lg:col-span-1 w-full lg:w-auto py-3.5 lg:py-3 px-6 rounded-xl font-bold text-white text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                    style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                    suppressHydrationWarning={true}
+                  >
+                    {firstSaving ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />}
+                    {firstSaving ? 'Saving...' : 'Add invoice'}
+                  </button>
+
+                  {firstError && (
+                    <p className="sm:col-span-3 lg:col-span-4 text-[11px] font-bold text-red-500" suppressHydrationWarning={true}>{firstError}</p>
+                  )}
+                </form>
+
+                <p className="text-xs text-slate-400 font-medium" suppressHydrationWarning={true}>
+                  Email, WhatsApp number and what it&apos;s for are optional. Add them later with Edit.
+                </p>
+              </section>
+            )}
 
             {/* FESTIVAL NUDGE — "Clear your dues before Diwali", only during a festival */}
             <SeasonalBanner
@@ -1920,8 +2052,7 @@ export default function DashboardPage() {
                   setClientToEdit(null);
                   setIsModalOpen(true);
                 }}
-                className="w-full flex items-center justify-center gap-2 text-white px-5 py-4 rounded-2xl text-sm font-bold shadow-md transition"
-                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                className="w-full flex items-center justify-center gap-2 text-[#245B92] bg-white border border-[#245B92]/25 px-5 py-3.5 rounded-2xl text-sm font-bold shadow-xs hover:bg-[#245B92]/5 transition"
               >
                 <Plus size={18} />
                 Add Client
@@ -1979,12 +2110,7 @@ export default function DashboardPage() {
                             <>
                               <motion.button
                                 whileTap={{ scale: 0.97 }}
-                                onClick={async () => {
-                                  try {
-                                    await updateDoc(doc(db, 'clients', c.id), { status: 'Paid', paidAt: new Date().toISOString(), followUpHold: '', holdUntil: null, clientResponseSeen: true, activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }) });
-                                    window.dispatchEvent(new Event('clients-updated'));
-                                  } catch {}
-                                }}
+                                onClick={() => markClientPaid(c, { followUpHold: '', holdUntil: null, clientResponseSeen: true })}
                                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
                                 style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                                 suppressHydrationWarning={true}
@@ -2065,54 +2191,59 @@ export default function DashboardPage() {
                                 </span>
                               </div>
                               <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>
-                                {formatAmountWithCurrency(c.amount, c.currency)} · {days === 0 ? 'Due today' : `${days} ${days === 1 ? 'day' : 'days'} overdue`} · {lastDays === null ? 'No reminder sent yet' : `Last reminder ${lastDays} ${lastDays === 1 ? 'day' : 'days'} ago`}
+                                {formatAmountWithCurrency(c.amount, c.currency)} · {days === 0 ? 'Due today' : `${days} ${days === 1 ? 'day' : 'days'} overdue`} · {lastDays === null ? 'No reminder sent yet' : (lastDays === 0 ? 'Last reminder today' : `Last reminder ${lastDays} ${lastDays === 1 ? 'day' : 'days'} ago`)}
                               </p>
                             </div>
                           </div>
 
                           <p className="text-sm text-slate-700 font-medium" suppressHydrationWarning={true}>{stage.advice}</p>
 
-                          {/* Tap to send: a ready message, opened on the user's own phone */}
+                          {/* Tap to send: a ready message, opened on the user's own phone.
+                              WhatsApp is the main action; email and SMS sit beside it. */}
                           {(getClientPhone(c) || c.email) ? (
-                            <div className="grid grid-cols-3 gap-2" suppressHydrationWarning={true}>
-                              {getClientPhone(c) && (
-                                <motion.button
-                                  whileTap={{ scale: 0.97 }}
-                                  onClick={() => sendTapReminder(c, 'whatsapp')}
-                                  disabled={tapWriting !== null}
-                                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
-                                  suppressHydrationWarning={true}
-                                >
-                                  {tapWriting === `${c.id}-whatsapp` ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
-                                  {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'WhatsApp'}
-                                </motion.button>
-                              )}
-                              {getClientPhone(c) && (
-                                <motion.button
-                                  whileTap={{ scale: 0.97 }}
-                                  onClick={() => sendTapReminder(c, 'sms')}
-                                  disabled={tapWriting !== null}
-                                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
-                                  suppressHydrationWarning={true}
-                                >
-                                  {tapWriting === `${c.id}-sms` ? <Loader2 size={14} className="animate-spin" /> : <MessageSquare size={14} />}
-                                  {tapWriting === `${c.id}-sms` ? 'Writing…' : 'SMS'}
-                                </motion.button>
-                              )}
-                              {c.email && (
-                                <motion.button
-                                  whileTap={{ scale: 0.97 }}
-                                  onClick={() => sendTapReminder(c, 'email')}
-                                  disabled={tapWriting !== null}
-                                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
-                                  suppressHydrationWarning={true}
-                                >
-                                  {tapWriting === `${c.id}-email` ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
-                                  {tapWriting === `${c.id}-email` ? 'Writing…' : 'Email'}
-                                </motion.button>
-                              )}
-                              <p className="col-span-3 text-[11px] text-slate-400 font-medium" suppressHydrationWarning={true}>
-                                {isPro ? '✨ Blink AI writes a fresh message for this stage.' : 'Ready-made message. Pro: Blink AI writes a fresh one each time.'}
+                            <div className="space-y-2" suppressHydrationWarning={true}>
+                              <div className="flex flex-wrap gap-2" suppressHydrationWarning={true}>
+                                {getClientPhone(c) && (
+                                  <motion.button
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => sendTapReminder(c, 'whatsapp')}
+                                    disabled={tapWriting !== null}
+                                    className="flex-[2] min-w-[140px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70"
+                                    style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                                    suppressHydrationWarning={true}
+                                  >
+                                    {tapWriting === `${c.id}-whatsapp` ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
+                                    {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'Send on WhatsApp'}
+                                  </motion.button>
+                                )}
+                                {c.email && (
+                                  <motion.button
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => sendTapReminder(c, 'email')}
+                                    disabled={tapWriting !== null}
+                                    className={getClientPhone(c) ? 'flex-1 min-w-[96px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer' : 'flex-[2] min-w-[140px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70'}
+                                    style={getClientPhone(c) ? undefined : { background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                                    suppressHydrationWarning={true}
+                                  >
+                                    {tapWriting === `${c.id}-email` ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
+                                    {tapWriting === `${c.id}-email` ? 'Writing…' : getClientPhone(c) ? 'Email' : 'Send email'}
+                                  </motion.button>
+                                )}
+                                {getClientPhone(c) && (
+                                  <motion.button
+                                    whileTap={{ scale: 0.97 }}
+                                    onClick={() => sendTapReminder(c, 'sms')}
+                                    disabled={tapWriting !== null}
+                                    className="flex-1 min-w-[96px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
+                                    suppressHydrationWarning={true}
+                                  >
+                                    {tapWriting === `${c.id}-sms` ? <Loader2 size={14} className="animate-spin" /> : <MessageSquare size={14} />}
+                                    {tapWriting === `${c.id}-sms` ? 'Writing…' : 'SMS'}
+                                  </motion.button>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-slate-400 font-medium" suppressHydrationWarning={true}>
+                                {isPro ? '✨ Blink writes a fresh message for this stage, with your client\u2019s one-tap reply link.' : 'Ready-made message with your client\u2019s one-tap reply link. Pro: Blink writes a fresh one each time.'}
                               </p>
                             </div>
                           ) : (
@@ -2121,35 +2252,29 @@ export default function DashboardPage() {
                             </p>
                           )}
 
-                          <div className="flex flex-col sm:flex-row gap-2" suppressHydrationWarning={true}>
+                          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100" suppressHydrationWarning={true}>
                             <motion.button
                               whileTap={{ scale: 0.98 }}
-                              onClick={() => {
-                                if (!isPro) {
-                                  setUpgradeModalOpen(true);
-                                  return;
-                                }
-                                setRobotActionClientId(c.id);
-                                setRobotAction('recommend');
-                                setRobotActionNonce((n) => n + 1);
-                              }}
-                              className="w-full sm:w-auto bg-[#0F172A] text-white px-6 py-3 rounded-xl font-bold text-sm shadow-xs hover:opacity-90 flex items-center justify-center gap-2 transition-all cursor-pointer"
-                              suppressHydrationWarning={true}
-                            >
-                              <Sparkles size={14} suppressHydrationWarning={true} /> Write reminder
-                            </motion.button>
-                            <motion.button
-                              whileTap={{ scale: 0.98 }}
-                              onClick={async () => {
-                                await updateDoc(doc(db, 'clients', c.id), { status: 'Paid', paidAt: new Date().toISOString(), activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }) });
-                                window.dispatchEvent(new Event('clients-updated'));
-                              }}
-                              className="w-full sm:w-auto text-sm font-bold text-white px-6 py-3 rounded-xl shadow-xs transition-shadow cursor-pointer flex items-center justify-center gap-1.5"
-                              style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                              onClick={() => markClientPaid(c)}
+                              className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#147D75] bg-white border border-[#2BB6A8]/40 hover:bg-[#2BB6A8]/10 transition cursor-pointer"
                               suppressHydrationWarning={true}
                             >
                               <CheckCircle2 size={14} suppressHydrationWarning={true} /> Mark paid
                             </motion.button>
+                            {isPro && (
+                              <motion.button
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => {
+                                  setRobotActionClientId(c.id);
+                                  setRobotAction('recommend');
+                                  setRobotActionNonce((n) => n + 1);
+                                }}
+                                className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] hover:bg-[#245B92]/5 transition cursor-pointer"
+                                suppressHydrationWarning={true}
+                              >
+                                <Sparkles size={14} className="text-[#20B8BE]" suppressHydrationWarning={true} /> Edit with Blink first
+                              </motion.button>
+                            )}
                           </div>
                         </div>
                       );
@@ -2228,7 +2353,7 @@ export default function DashboardPage() {
                                     whileTap={{ scale: 0.97 }}
                                     onClick={() => sendTapReminder(c, 'whatsapp')}
                                     disabled={tapWriting !== null}
-                                    className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0F172A] hover:opacity-90 transition cursor-pointer"
+                                    className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                   >
                                     {tapWriting === `${c.id}-whatsapp` ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
                                     {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'On WhatsApp'}
@@ -2239,7 +2364,7 @@ export default function DashboardPage() {
                                     whileTap={{ scale: 0.97 }}
                                     onClick={() => sendTapReminder(c, 'email')}
                                     disabled={tapWriting !== null}
-                                    className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0F172A] hover:opacity-90 transition cursor-pointer"
+                                    className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                   >
                                     {tapWriting === `${c.id}-email` ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
                                     {tapWriting === `${c.id}-email` ? 'Writing…' : 'By email'}
@@ -2267,7 +2392,7 @@ export default function DashboardPage() {
                                       whileTap={{ scale: 0.97 }}
                                       onClick={() => sendTapReminder(c, 'whatsapp', 'Final reminder')}
                                       disabled={tapWriting !== null}
-                                      className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0F172A] hover:opacity-90 transition cursor-pointer"
+                                      className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                     >
                                       {tapWriting === `${c.id}-whatsapp-final` ? <Loader2 size={14} className="animate-spin" /> : <Gavel size={14} />}
                                       {tapWriting === `${c.id}-whatsapp-final` ? 'Writing…' : 'On WhatsApp'}
@@ -2278,7 +2403,7 @@ export default function DashboardPage() {
                                       whileTap={{ scale: 0.97 }}
                                       onClick={() => sendTapReminder(c, 'email', 'Final reminder')}
                                       disabled={tapWriting !== null}
-                                      className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#0F172A] hover:opacity-90 transition cursor-pointer"
+                                      className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                     >
                                       {tapWriting === `${c.id}-email-final` ? <Loader2 size={14} className="animate-spin" /> : <Gavel size={14} />}
                                       {tapWriting === `${c.id}-email-final` ? 'Writing…' : 'By email'}
@@ -2300,7 +2425,7 @@ export default function DashboardPage() {
                                   {/* Not Udyam registered: tell them it's free, for future invoices */}
                                   {isIndianCurrency(c.currency) && !msmeApplies(c) && (
                                     <span className="block mt-1 text-[11px] text-slate-500">
-                                      Tip: Udyam (MSME) registration is free and online for freelancers too (udyamregistration.gov.in). It usually protects only work done after you register, not this invoice.
+                                      Tip: Udyam (MSME) registration is free and online for service businesses too (udyamregistration.gov.in). It usually protects only work done after you register, not this invoice.
                                     </span>
                                   )}
                                   <span className="block mt-1 text-[11px] text-slate-400">
@@ -2334,10 +2459,7 @@ export default function DashboardPage() {
                           </motion.button>
                           <motion.button
                             whileTap={{ scale: 0.98 }}
-                            onClick={async () => {
-                              await updateDoc(doc(db, 'clients', c.id), { status: 'Paid', paidAt: new Date().toISOString(), activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }) });
-                              window.dispatchEvent(new Event('clients-updated'));
-                            }}
+                            onClick={() => markClientPaid(c)}
                             className="w-full sm:w-auto text-sm font-bold text-white px-6 py-3 rounded-xl shadow-xs transition-shadow cursor-pointer flex items-center justify-center gap-1.5"
                             style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                             suppressHydrationWarning={true}
@@ -2352,70 +2474,43 @@ export default function DashboardPage() {
               </section>
             )}
 
-            {/* NEW USER — add the first late invoice in 3 fields */}
-            {clients.length === 0 && (
-              <section className="p-5 sm:p-8 bg-white border border-[#2BB6A8]/30 rounded-3xl shadow-xs border-l-8 border-l-[#2BB6A8] space-y-5" suppressHydrationWarning={true}>
-                <div className="space-y-1" suppressHydrationWarning={true}>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900" suppressHydrationWarning={true}>Add your first late invoice</h2>
-                  <p className="text-sm text-slate-500 font-medium" suppressHydrationWarning={true}>
-                    Just 3 details. DueBlink tells you when to follow up and writes the reminder.
+            {/* ASK BLINK — quick Pro actions (free users see them with a Pro tag) */}
+            {clients.some((c) => c.status === 'Pending') && (
+              <section className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3" suppressHydrationWarning={true}>
+                <div className="flex items-center justify-between gap-3" suppressHydrationWarning={true}>
+                  <p className="flex items-center gap-1.5 text-[10px] font-black text-[#245B92] uppercase tracking-widest" suppressHydrationWarning={true}>
+                    <Sparkles size={13} className="text-[#20B8BE]" /> Ask Blink
                   </p>
-                </div>
-
-                <form onSubmit={handleAddFirstInvoice} className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end gap-3" suppressHydrationWarning={true}>
-                  <div className="space-y-1.5" suppressHydrationWarning={true}>
-                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Client</label>
-                    <input
-                      type="text"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Rahul Mehta"
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-900"
-                      suppressHydrationWarning={true}
-                    />
-                  </div>
-                  <div className="space-y-1.5" suppressHydrationWarning={true}>
-                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Amount ({getCurrencySymbol(firstCurrency).trim()})</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={firstAmount ? Number(firstAmount).toLocaleString(firstCurrency === 'INR' ? 'en-IN' : 'en-US') : ''}
-                      onChange={(e) => setFirstAmount(e.target.value.replace(/[^0-9]/g, ''))}
-                      placeholder="25,000"
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-900"
-                      suppressHydrationWarning={true}
-                    />
-                  </div>
-                  <div className="space-y-1.5" suppressHydrationWarning={true}>
-                    <label className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase" suppressHydrationWarning={true}>Due date</label>
-                    <input
-                      type="date"
-                      value={firstDueDate}
-                      onChange={(e) => setFirstDueDate(e.target.value)}
-                      className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition text-slate-700"
-                      suppressHydrationWarning={true}
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={firstSaving}
-                    className="sm:col-span-3 lg:col-span-1 w-full lg:w-auto py-3.5 lg:py-3 px-6 rounded-xl font-bold text-white text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
-                    style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
-                    suppressHydrationWarning={true}
-                  >
-                    {firstSaving ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />}
-                    {firstSaving ? 'Saving...' : 'Add invoice'}
-                  </button>
-
-                  {firstError && (
-                    <p className="sm:col-span-3 lg:col-span-4 text-[11px] font-bold text-red-500" suppressHydrationWarning={true}>{firstError}</p>
+                  {!isPro && (
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#20B8BE] bg-teal-50 px-2 py-0.5 rounded-full" suppressHydrationWarning={true}>Pro</span>
                   )}
-                </form>
-
-                <p className="text-xs text-slate-400 font-medium" suppressHydrationWarning={true}>
-                  Email, WhatsApp number and what it&apos;s for are optional. Add them later with Edit.
-                </p>
+                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2" suppressHydrationWarning={true}>
+                  {([
+                    { id: 'priorities', label: "Today's priorities", sub: 'Who to chase first', Icon: Target },
+                    { id: 'recommend', label: 'Write a follow-up', sub: 'For your top client', Icon: Sparkles },
+                    { id: 'overdue', label: 'Find overdue', sub: 'Every late payment', Icon: AlertTriangle },
+                    { id: 'summarize', label: 'Money summary', sub: 'Owed, overdue, paid', Icon: Wallet },
+                  ] as const).map(({ id, label, sub, Icon }) => (
+                    <motion.button
+                      key={id}
+                      type="button"
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => askBlink(id)}
+                      disabled={isRobotProcessing}
+                      className="text-left flex items-start gap-2.5 p-3 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-[#245B92]/5 hover:border-[#245B92]/25 transition cursor-pointer disabled:opacity-60"
+                      suppressHydrationWarning={true}
+                    >
+                      <span className="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-[#245B92]/10 to-[#20B8BE]/15 flex items-center justify-center text-[#245B92]">
+                        <Icon size={15} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-slate-900 leading-snug">{label}</span>
+                        <span className="block text-[11px] text-slate-500 font-medium leading-snug">{sub}</span>
+                      </span>
+                    </motion.button>
+                  ))}
+                </div>
               </section>
             )}
 
@@ -2486,7 +2581,7 @@ export default function DashboardPage() {
                       onClick={() => setStatusFilter(tab)}
                       className={`px-4 py-2 rounded-xl transition cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                         statusFilter === tab 
-                          ? 'bg-[#0F172A] text-white shadow-xs' 
+                          ? 'bg-[#245B92] text-white shadow-xs' 
                           : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
@@ -2556,7 +2651,7 @@ export default function DashboardPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.97 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className={`p-6 border rounded-2xl transition-colors duration-150 space-y-4 cursor-pointer ${
+                        className={`p-6 border rounded-2xl transition-colors duration-150 space-y-4 ${
                           isStalled
                             ? 'border-orange-200 border-l-4 border-l-orange-400 bg-orange-50/30 hover:bg-orange-50/50'
                             : 'border-slate-100 bg-slate-50/50 hover:bg-[#245B92]/5 hover:border-[#245B92]/30'
@@ -2628,11 +2723,7 @@ export default function DashboardPage() {
                               <motion.button 
                                 whileHover={{ y: -1, boxShadow: '0 4px 10px rgba(36,91,146,0.25)' }}
                                 whileTap={{ scale: 0.96 }}
-                                onClick={async (e) => { 
-                                  e.stopPropagation(); 
-                                  await updateDoc(doc(db, 'clients', c.id), { status: 'Paid', paidAt: new Date().toISOString(), activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }) }); 
-                                  window.dispatchEvent(new Event('clients-updated'));
-                                }} 
+                                onClick={(e) => { e.stopPropagation(); markClientPaid(c); }} 
                                 className="flex-1 sm:flex-none text-xs font-bold text-white px-4 py-2.5 rounded-xl shadow-xs transition-shadow cursor-pointer flex items-center justify-center gap-1.5" 
                                 style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                                 suppressHydrationWarning={true}
@@ -2800,7 +2891,7 @@ export default function DashboardPage() {
                                     className="text-xs font-bold text-[#245B92] bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
                                     suppressHydrationWarning={true}
                                   >
-                                    <Sparkles size={14} className="text-[#20B8BE]" suppressHydrationWarning={true} /> Generate AI Reminder
+                                    <Sparkles size={14} className="text-[#20B8BE]" suppressHydrationWarning={true} /> Write with Blink
                                   </button>
                                 </div>
                               )}
@@ -2915,10 +3006,10 @@ export default function DashboardPage() {
                   <p className="text-xl font-black text-slate-900">{isPro ? 'DueBlink Pro 🚀' : wasPro ? 'Pro Plan Ended' : 'Free Plan'}</p>
                   <p className="text-xs text-slate-500 font-medium">
                     {isPro
-                      ? 'All Pro recovery tools and AI assistant are fully unlocked.'
+                      ? 'Automatic follow-ups, the Blink writer and unlimited AI reminders are on.'
                       : wasPro
-                        ? 'Your Pro access has ended. Renew to get your recovery tools back.'
-                        : 'Upgrade to Pro to unlock unlimited AI features.'}
+                        ? 'Your Pro access has ended. Renew to turn automatic follow-ups back on.'
+                        : 'Upgrade to Pro for automatic follow-ups and the Blink writer.'}
                   </p>
                   {isPro && proExpiresAt && (
                     <p className="text-xs font-bold text-slate-700 pt-1">
@@ -3059,8 +3150,8 @@ export default function DashboardPage() {
                   <span>FAQ</span>
                   <span className="text-[#245B92]">→</span>
                 </a>
-                <a href="/pricing" className="px-5 py-4 rounded-xl bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center justify-between">
-                  <span>Pricing & Plans</span>
+                <a href="/help/automated-reminders" className="px-5 py-4 rounded-xl bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center justify-between">
+                  <span>How reminders work</span>
                   <span className="text-[#245B92]">→</span>
                 </a>
               </div>

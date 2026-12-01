@@ -386,7 +386,7 @@ ${reminder.sms_text || ''}
     }
 
     const buildPrompt = (extraNote: string) => `
-        You are an expert Payment Recovery Specialist for freelancers.
+        You are an expert at writing payment follow-ups for Indian agencies, studios and consultants.
         Your goal is to recover payments quickly while maintaining great client relationships.
        
         Details:

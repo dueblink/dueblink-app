@@ -7,7 +7,7 @@ export default function PrivacyPolicy() {
         Privacy Policy
       </h1>
       <p className="text-sm font-bold text-slate-400 mb-12 uppercase tracking-widest">
-        Last Updated: June 30, 2026
+        Last Updated: December 1, 2026
       </p>
 
       {/* Intro */}
@@ -67,6 +67,11 @@ export default function PrivacyPolicy() {
             <p className="mt-3">DueBlink uses this access only to send the payment reminders you set up, to your own clients, and a test email when you ask for one. DueBlink cannot read, search, delete or change any email in your inbox. We store the access key in encrypted form, we never sell it or share it, and no person at DueBlink reads it. It is not used to train AI models or for advertising.</p>
             <p className="mt-3">You can disconnect Gmail at any time in Account &amp; Settings, or from your Google Account security settings. When you disconnect, we delete the stored key and ask Google to cancel the permission.</p>
             <p className="mt-3">DueBlink&apos;s use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-[#245B92] font-bold underline">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-black text-[#0F172A] mt-8 mb-4">Client Reply Page</h2>
+            <p>Reminders can include a private link for your client. It opens a simple page that shows your name, the amount, what it is for, the due date and your payment link (if you added one), so your client can pay, promise a payment date or report a problem in one tap. The link is random and hard to guess, the page is hidden from search engines, and it shows only that one payment. Your client&apos;s answer is saved to that client in your account and sent to you by email.</p>
           </div>
 
           <div>

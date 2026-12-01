@@ -7,7 +7,7 @@ export default function RefundPolicy() {
         Refund & Cancellation
       </h1>
       <p className="text-sm font-bold text-slate-400 mb-12 uppercase tracking-widest">
-        Last Updated: June 30, 2026
+        Last Updated: December 1, 2026
       </p>
 
       {/* Intro */}
@@ -23,7 +23,7 @@ export default function RefundPolicy() {
           { title: "3. Refund Policy", content: "DueBlink generally does not provide refunds for monthly subscription payments, annual subscription payments, partial subscription periods, unused subscription time, or change of mind after purchase. Please review the features and pricing before subscribing." },
           { title: "4. Billing Errors", content: "If you believe you were charged incorrectly or experienced a duplicate payment, please contact us within 7 days of the transaction. After verification, eligible billing errors will be refunded." },
           { title: "5. Failed Payments", content: "If a payment cannot be processed, your subscription may not renew and your account may be downgraded to the Free plan. Your data will remain safe and accessible, and you can renew your subscription at any time to restore Pro features." },
-          { title: "6. Downgrading to Free", content: "If your Pro subscription expires or is cancelled, you will continue to have access to your account and previously saved data. However, Pro features such as unlimited AI reminders, unlimited clients, reminder history, and smart templates may become unavailable until you renew your subscription." },
+          { title: "6. Downgrading to Free", content: "If your Pro subscription expires or is cancelled, you will continue to have access to your account and previously saved data. However, Pro features such as automatic follow-ups, the Blink writer, one-click paid updates and unlimited AI reminders may become unavailable until you renew your subscription." },
           { title: "7. Free Plan", content: "The Free plan does not require payment and can be used without a subscription, subject to the applicable usage limits." }
         ].map((section, idx) => (
           <section key={idx}>
@@ -45,7 +45,7 @@ export default function RefundPolicy() {
       {/* Footer CTA */}
       <div className="pt-12 border-t border-slate-100 mt-16 flex flex-col items-center text-center">
         <p className="text-slate-500 font-medium mb-6">
-          Thank you for choosing DueBlink. Our mission is to help freelancers, agencies, consultants, and businesses recover payments faster.
+          Thank you for choosing DueBlink. Our mission is to help agencies, studios, consultants and other businesses get paid on time.
         </p>
         <a 
           href="/" 

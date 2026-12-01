@@ -44,6 +44,7 @@ TODAY: ${today}
 - Dashboard with a "Today" list: who to chase today, the stage, and ready messages.
 - Tap to send: one tap opens WhatsApp, SMS or your email app with a ready-made reminder (templates in English, Hinglish, Hindi, Marathi).
 - Email and WhatsApp reminders, tone selection, basic payment tracking.
+- Pay or Reply link in every reminder, so clients can pay or promise a date in one tap (see below).
 
 === PRO PLAN ===
 - Unlimited AI reminders.
@@ -93,6 +94,11 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - Payment Reminder Email Templates: /tools/payment-reminder-email-templates
 - Late Payment Interest Calculator (MSME 45-day rule): /tools/late-payment-interest-calculator
 - Invoice Due Date Calculator: /tools/invoice-due-date-calculator
+- Payment Reminder Messages in Hindi & Hinglish: /tools/payment-reminder-message-hindi
+
+=== GUIDES ===
+- Client not paying? What to do, step by step: /guides/client-not-paying
+- MSME 45-day payment rule explained: /guides/msme-45-day-payment-rule
 
 === ACCOUNT & LOGIN ===
 - Sign up free with Google or email. Login at /login, create account at /create-account.

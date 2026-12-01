@@ -57,8 +57,8 @@ export default function AutomatedRemindersPage() {
     <div className="min-h-screen bg-white text-[#0F172A] antialiased selection:bg-[#20B8BE]/20" suppressHydrationWarning={true}>
       
       {/* --- GLOBAL STICKY HEADER BAR WITH ANIMATED ACTIVE INDICATOR --- */}
-      <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
-        <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
           
           {/* LOGO */}
           <motion.div 
@@ -171,7 +171,7 @@ export default function AutomatedRemindersPage() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="pointer-events-auto md:hidden max-w-7xl mx-auto mt-2 rounded-2xl border border-slate-100 bg-white px-6 py-6 space-y-4 shadow-xl overflow-hidden"
+              className="md:hidden border-t border-slate-100 bg-white px-6 py-6 space-y-4 shadow-lg overflow-hidden"
             >
               <div className="flex flex-col space-y-3 font-bold text-slate-700">
                 <button onClick={() => { router.push('/pricing'); setMobileMenuOpen(false); }} className={`text-left py-2 px-3 rounded-lg transition font-bold ${pathname === '/pricing' ? 'bg-slate-50 text-[#1C2E8F]' : 'text-[#1E293B] hover:bg-slate-50'}`}>Pricing</button>
@@ -347,9 +347,9 @@ export default function AutomatedRemindersPage() {
               {[
                 "Only clients with active automated reminders are included.",
                 "Paid clients are automatically excluded from future runs.",
-                "Reminders are sent sequentially, never all at once.",
+                "If a client promises a date in one tap, reminders pause until that date.",
                 "Including a payment link in client profiles is optional.",
-                "Automated reminders are securely dispatched via email.",
+                "Every reminder email has a one-tap reply link: pay, promise a date or report a problem.",
                 "The automated sequence ends cleanly after the final reminder."
               ].map((rule, idx) => (
                 <div key={idx} className="bg-white border border-slate-200/70 rounded-2xl p-4 text-xs font-medium text-slate-600 flex items-start gap-2.5">

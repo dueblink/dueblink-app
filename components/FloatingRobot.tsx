@@ -935,6 +935,10 @@ export default function FloatingRobot({
       setShowMessageBubble(false);
       if (externalAction === 'summarize') {
         handleActionClick('summarize', 'Outstanding Summary');
+      } else if (externalAction === 'priorities') {
+        handleActionClick('priorities', "Today's Priorities");
+      } else if (externalAction === 'overdue') {
+        handleActionClick('overdue', 'Find Overdue Clients');
       } else if (externalAction === 'recommend') {
         handleActionClick('recommend', 'Generate Follow-up', externalActionClientId || undefined);
       } else if (externalAction === 'welcome_pro') {
@@ -1033,11 +1037,11 @@ export default function FloatingRobot({
         'late-payments': "Late payments hurt cash flow. You're already covered.",
         'how-it-works': "Add a client, send reminders, mark paid. That's it.",
         'automated-reminders': "Your automatic follow-ups run for you, step by step.",
-        'dashboard-preview': "Your payment recovery activity, all in one place.",
+        'dashboard-preview': "Every pending payment, all in one place.",
         'reminder-examples': "See reminders for different payment stages.",
         'built-for': "Built for agencies, studios and consultants.",
         'comparison': "See how DueBlink compares to other tools.",
-        'pricing': "Your Pro plan unlocks the full recovery toolkit.",
+        'pricing': "Your Pro plan is active: automatic follow-ups are on.",
         'faq': "Find quick answers to common questions.",
         'final-cta': "Ready to recover more payments?"
       };
@@ -1063,7 +1067,7 @@ export default function FloatingRobot({
         'late-payments': "Late payments are easier to manage with timely follow-ups.",
         'how-it-works': "Add a client, send reminders, mark paid. That's it.",
         'automated-reminders': "Client ignoring you? DueBlink follows up step by step.",
-        'dashboard-preview': "Your payment recovery workspace.",
+        'dashboard-preview': "See every pending payment in one place.",
         'reminder-examples': "See reminders for different payment stages.",
         'built-for': "Built for agencies, studios and consultants.",
         'comparison': "See how DueBlink compares to other tools.",
@@ -1287,7 +1291,7 @@ export default function FloatingRobot({
     } catch {
       // A stopped (old) request is not an error: show nothing for it.
       if (!isCurrent()) return;
-      setAiResponse("Unable to fetch portfolio analysis right now. Please check your connection and try again.");
+      setAiResponse("Blink couldn't load your clients right now. Please check your connection and try again.");
     } finally {
       if (isCurrent()) {
         blinkRunningRef.current = null;
@@ -2957,7 +2961,10 @@ export default function FloatingRobot({
                   <span className="text-[9px] font-bold text-[#20B8BE] bg-teal-50 px-2 py-0.5 rounded-full">Pro Active</span>
                 </div>
                 {[
+                  { name: "Today's Priorities", id: 'priorities', icon: <Target size={13}/>, desc: 'Who to chase first today, and why' },
                   { name: 'Generate Follow-up', id: 'recommend', icon: <Sparkles size={13}/>, desc: 'Email and WhatsApp follow-up for the right stage' },
+                  { name: 'Find Overdue Clients', id: 'overdue', icon: <AlertTriangle size={13}/>, desc: 'Every late payment, oldest first' },
+                  { name: 'Outstanding Summary', id: 'summarize', icon: <Wallet size={13}/>, desc: 'How much is owed, overdue and paid' },
                   { name: 'Rewrite Reminder', id: 'rewrite', icon: <Clock size={13}/>, desc: 'Rewrite your reminder professionally' },
                 ].map((act, index) => (
                   <motion.button 
@@ -3009,9 +3016,9 @@ export default function FloatingRobot({
           ) : (
             <div className="py-3 text-center space-y-2.5" suppressHydrationWarning={true}>
               <div className="space-y-1">
-                <h5 className="font-black text-xs text-slate-900">Unlock Pro Assistant</h5>
+                <h5 className="font-black text-xs text-slate-900">Unlock the Blink writer</h5>
                 <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
-                  Upgrade to DueBlink Pro to generate instant AI follow-up messages and payment recovery strategies.
+                  Upgrade to DueBlink Pro and Blink writes each follow-up for the right stage.
                 </p>
               </div>
               <button 

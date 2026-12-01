@@ -299,11 +299,10 @@ export async function sendWelcomeEmail(
                           font-weight:400;
                         "
                       >
-                        You've already started recovering payments
-                        with DueBlink. Now your account gives you a
-                        place to organize your clients, manage your
-                        reminders, and keep track of your payment
-                        recovery in one workspace.
+                        Add your first pending payment and DueBlink
+                        takes it from there: it writes each reminder,
+                        follows up on time, and shows you who to
+                        chase today. Your client can reply in one tap.
                       </p>
 
                       <!-- ==================================================
@@ -397,7 +396,7 @@ export async function sendWelcomeEmail(
                                             margin-bottom:3px;
                                           "
                                         >
-                                          ADD CLIENTS
+                                          ADD A PAYMENT
                                         </div>
 
                                         <div
@@ -407,7 +406,7 @@ export async function sendWelcomeEmail(
                                             line-height:1.4;
                                           "
                                         >
-                                          Add & organize clients.
+                                          Client, amount, due date.
                                         </div>
 
                                       </td>
@@ -475,7 +474,7 @@ export async function sendWelcomeEmail(
                                             line-height:1.4;
                                           "
                                         >
-                                          Manage payment alerts.
+                                          Send in one tap.
                                         </div>
 
                                       </td>
@@ -532,7 +531,7 @@ export async function sendWelcomeEmail(
                                             margin-bottom:3px;
                                           "
                                         >
-                                          TRACK RECOVERY
+                                          GET PAID
                                         </div>
 
                                         <div
@@ -542,7 +541,7 @@ export async function sendWelcomeEmail(
                                             line-height:1.4;
                                           "
                                         >
-                                          Monitor from dashboard.
+                                          Client pays or gives a date.
                                         </div>
 
                                       </td>
@@ -1111,7 +1110,7 @@ export async function sendProWelcomeEmail(
                                             line-height:1.3;
                                           "
                                         >
-                                          ✨ AI REMINDERS
+                                          ⏰ AUTOMATIC FOLLOW-UPS
                                         </div>
 
                                         <div
@@ -1121,8 +1120,8 @@ export async function sendProWelcomeEmail(
                                             line-height:1.5;
                                           "
                                         >
-                                          Create smarter payment
-                                          follow-ups with AI.
+                                          On the due date, day 3
+                                          and day 7.
                                         </div>
 
                                       </td>
@@ -1133,7 +1132,7 @@ export async function sendProWelcomeEmail(
 
                                 </td>
 
-                                <!-- AI ASSISTANT -->
+                                <!-- BLINK WRITER -->
 
                                 <td
                                   width="50%"
@@ -1168,7 +1167,7 @@ export async function sendProWelcomeEmail(
                                             line-height:1.3;
                                           "
                                         >
-                                          🤖 AI ASSISTANT
+                                          🤖 BLINK WRITER
                                         </div>
 
                                         <div
@@ -1178,8 +1177,8 @@ export async function sendProWelcomeEmail(
                                             line-height:1.5;
                                           "
                                         >
-                                          Get intelligent recovery
-                                          assistance.
+                                          Writes each follow-up
+                                          for the right stage.
                                         </div>
 
                                       </td>
@@ -1243,7 +1242,7 @@ export async function sendProWelcomeEmail(
                                             line-height:1.3;
                                           "
                                         >
-                                          📊 TRACKING
+                                          ✅ PAID IN ONE CLICK
                                         </div>
 
                                         <div
@@ -1253,8 +1252,8 @@ export async function sendProWelcomeEmail(
                                             line-height:1.5;
                                           "
                                         >
-                                          Track payments and
-                                          recovery history.
+                                          Mark paid straight
+                                          from your email.
                                         </div>
 
                                       </td>
@@ -1300,7 +1299,7 @@ export async function sendProWelcomeEmail(
                                             line-height:1.3;
                                           "
                                         >
-                                          👥 UNLIMITED CLIENTS
+                                          ✨ UNLIMITED AI REMINDERS
                                         </div>
 
                                         <div
@@ -1310,8 +1309,8 @@ export async function sendProWelcomeEmail(
                                             line-height:1.5;
                                           "
                                         >
-                                          Manage your client
-                                          recovery workspace.
+                                          Shorter, softer or in
+                                          Hindi in one tap.
                                         </div>
 
                                       </td>
@@ -2354,7 +2353,7 @@ export async function sendProExpiryReminderEmail(
                       </p>
 
                       <p style="margin:0 0 28px;font-size:15px;line-height:1.7;color:#475569;">
-                        After that, automatic reminders to your clients stop and the Blink assistant is turned off. Renew now to keep everything running. Renewing early adds time on top, so you won't lose any days.
+                        After that, automatic reminders to your clients stop and the Blink writer is turned off. Renew now to keep everything running. Renewing early adds time on top, so you won't lose any days.
                       </p>
 
                       <table border="0" cellpadding="0" cellspacing="0">

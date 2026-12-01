@@ -989,8 +989,8 @@ export default function LandingPage() {
 
       {/* --- GLOBAL STICKY HEADER BAR WITH FEATURES, FAQ, CONTACT, PRICING & INDEPENDENT ACTIVE INDICATORS --- */}
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
-      <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
-        <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
             
           {/* LOGO */}
           <motion.div 
@@ -1135,7 +1135,7 @@ export default function LandingPage() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="pointer-events-auto md:hidden max-w-7xl mx-auto mt-2 rounded-2xl border border-slate-100 bg-white px-6 py-6 space-y-4 shadow-xl overflow-hidden"
+            className="md:hidden border-t border-slate-100 bg-white px-6 py-6 space-y-4 shadow-lg overflow-hidden"
             suppressHydrationWarning={true}
           >
             <div className="flex flex-col space-y-3 font-bold text-slate-700">
@@ -1928,7 +1928,7 @@ export default function LandingPage() {
                {user ? 'You have used all 15 free reminders this month.' : "You've used all 5 free AI reminders."}
             </h4>
             <p className="text-xs text-slate-300 font-medium leading-relaxed">
-               {user ? 'Your reminders automatically refill every month. Want unlimited reminders and advanced recovery tools right now?' : "Create a free account to unlock 15 monthly free reminders or upgrade to Pro for unlimited AI generation."}
+               {user ? 'Your reminders automatically refill every month. Want unlimited reminders and automatic follow-ups right now?' : "Create a free account to unlock 15 monthly free reminders or upgrade to Pro for unlimited AI generation."}
             </p>
           </div>
           <div className="space-y-3 pt-2">

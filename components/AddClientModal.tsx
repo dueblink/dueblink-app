@@ -350,7 +350,7 @@ export default function AddClientModal({
                     ref={nameInputRef}
                     type="text" 
                     className={`w-full pl-9 pr-3 py-2.5 sm:pl-10 sm:pr-4 sm:py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#245B92]/25 transition ${errors.name ? 'border-red-400 bg-red-50/20' : 'border-slate-200 focus:border-[#245B92]'}`} 
-                    placeholder="John Doe" 
+                    placeholder="Rahul Mehta" 
                     value={formData.name} 
                     onChange={(e) => handleChange('name', e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, emailInputRef)}
@@ -666,7 +666,7 @@ export default function AddClientModal({
                     ref={companyInputRef}
                     type="text" 
                     className="w-full pl-9 pr-3 py-2.5 sm:pl-10 sm:pr-4 sm:py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/25 transition" 
-                    placeholder="ABC Agency" 
+                    placeholder="Mehta Foods Pvt Ltd" 
                     value={formData.company} 
                     onChange={(e) => handleChange('company', e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, emailInputRef)}
@@ -904,7 +904,7 @@ export default function AddClientModal({
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <span>Final follow-up</span>
+                        <span>Final reminder</span>
                         <span className="text-slate-400">7 days later</span>
                       </div>
                     </div>
@@ -934,47 +934,27 @@ export default function AddClientModal({
                   <div className="space-y-2">
                     <h3 className="text-lg sm:text-xl font-black text-[#0F172A]" suppressHydrationWarning={true}>Great start! 🎉</h3>
                     <p className="text-sm text-slate-500 font-medium px-4" suppressHydrationWarning={true}>
-                      You've added your first client. Now generate your first AI reminder.
+                      You've added your first client. DueBlink will show them in your Today list when it's time to follow up.
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-1">
                     <h3 className="text-lg sm:text-xl font-black text-[#0F172A]" suppressHydrationWarning={true}>Client Added Successfully</h3>
-                    <p className="text-sm text-slate-500 mt-1" suppressHydrationWarning={true}>What would you like to do next?</p>
+                    <p className="text-sm text-slate-500 mt-1" suppressHydrationWarning={true}>DueBlink will show them in your Today list when it's time to follow up.</p>
                   </div>
                 )}
               </div>
 
               <div className="space-y-2.5 sm:space-y-3 pt-2" suppressHydrationWarning={true}>
                 <motion.button 
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleResetAndClose} 
-                  className="w-full py-3 sm:py-3.5 rounded-xl border border-slate-200 font-bold text-sm text-slate-700 hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs group"
-                  suppressHydrationWarning={true}
-                >
-                  Go to Dashboard
-                  <motion.span
-                    className="inline-flex"
-                    animate={{ x: [0, 3, 0] }}
-                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    <ArrowRight size={16} />
-                  </motion.span>
-                </motion.button>
-                
-                <motion.button 
                   whileHover={{ y: -1, boxShadow: '0 4px 12px rgba(36,91,146,0.25)' }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => { 
-                    handleResetAndClose(); 
-                    router.push('/dashboard'); 
-                  }} 
+                  onClick={handleResetAndClose} 
                   className="w-full py-3 sm:py-3.5 rounded-xl font-bold text-white text-sm shadow-md transition-shadow flex items-center justify-center gap-2 cursor-pointer"
                   style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                   suppressHydrationWarning={true}
                 >
-                  <Sparkles size={16} /> Generate Reminder
+                  Go to Dashboard <ArrowRight size={16} />
                 </motion.button>
               </div>
             </motion.div>

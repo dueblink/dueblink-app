@@ -7,7 +7,7 @@ import { FAQS } from './faqs';
 // whose client hasn't paid. Server page: all text is in the HTML for Google.
 export const metadata = pageMetadata({
   title: 'Client Not Paying? What to Do, Step by Step (India) | DueBlink',
-  description: 'Client not paying your invoice? A simple step-by-step plan for freelancers and small businesses in India: reminders, a call, a final notice and MSME Samadhaan.',
+  description: 'Client not paying your invoice? A simple step-by-step plan for agencies, freelancers and small businesses in India: reminders, a call, a final notice and MSME Samadhaan.',
   path: '/guides/client-not-paying',
 });
 
@@ -107,7 +107,7 @@ export default function ClientNotPayingPage() {
             Client Not Paying? What to Do, Step by Step
           </h1>
           <p className="text-sm sm:text-base text-slate-500 font-medium max-w-2xl mx-auto">
-            A calm, practical plan for freelancers and small businesses in India: from the first friendly reminder to MSME Samadhaan, and how to stop it happening again.
+            A calm, practical plan for agencies, freelancers and small businesses in India: from the first friendly reminder to MSME Samadhaan, and how to stop it happening again.
           </p>
           <a
             href="/#reminder-generator"

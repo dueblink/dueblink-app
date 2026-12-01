@@ -149,8 +149,8 @@ export default function RegisterPage() {
 
       {/* --- REFINED STICKY TOP NAV --- */}
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
-      <nav className="sticky top-0 z-50 px-3 sm:px-4 pt-2 sm:pt-3 pointer-events-none" suppressHydrationWarning={true}>
-        <div className="pointer-events-auto max-w-7xl mx-auto rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)] px-3 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
 
           <button
             onClick={() => router.push('/')}
@@ -197,7 +197,7 @@ export default function RegisterPage() {
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-teal-100 to-teal-300">KNOW WHAT TO DO NEXT.</span>
             </h1>
             <p className="text-sm xl:text-base text-slate-100 font-medium leading-relaxed">
-              Create your account today to recover delayed cash flow assets easily with AI-driven prioritization and automated follow-ups.
+              Add your pending payments. DueBlink follows up on time, writes each reminder, and shows who to chase today. For agencies, studios and consultants.
             </p>
 
             <div className="space-y-3 pt-2">
@@ -205,13 +205,13 @@ export default function RegisterPage() {
                 <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-teal-300">
                   <CheckCircle2 size={13} />
                 </div>
-                <span>Instant client portfolio tracking</span>
+                <span>Track every pending payment</span>
               </div>
               <div className="flex items-center gap-3 text-xs font-semibold text-slate-200">
                 <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-teal-300">
                   <CheckCircle2 size={13} />
                 </div>
-                <span>Blink AI Assistant integration</span>
+                <span>Clients reply in one tap: pay or promise a date</span>
               </div>
             </div>
           </div>

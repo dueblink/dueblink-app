@@ -283,7 +283,7 @@ LANGUAGE: Write everything in clear, simple English.`;
   return `
 LANGUAGE: Write the email subject, the email, the WhatsApp message and the SMS in
 ${languageStyle(language)}
-${KEEP_EXACT} Any note meant for the freelancer (not the client), such as the
+${KEEP_EXACT} Any note meant for the sender (not the client), such as the
 psychology note, stays in English.`;
 }
 
