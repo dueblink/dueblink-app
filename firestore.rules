@@ -3,6 +3,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Fields on a user's account that only the server may write:
+    // Pro status, payments, and the monthly free AI reminder count.
+    function serverOnlyUserFields() {
+      return [
+        'proExpiresAt', 'billingCycle', 'paidAt', 'razorpayPaymentId', 'razorpayOrderId',
+        'earlyOfferUsed', 'cancelledAt',
+        'dodoCustomerId', 'dodoSubscriptionId', 'dodoProductId',
+        'dodoLastWebhookAt', 'dodoLastWebhookType',
+        'aiRemindersResetMonth', 'proExpiryReminderFor'
+      ];
+    }
+
     // =========================
     // USERS
     // =========================
@@ -12,18 +24,24 @@ service cloud.firestore {
       allow read: if request.auth != null
                   && request.auth.uid == userId;
 
-      // A user can create only their own account document.
+      // A user can create only their own account document, always on the
+      // Free plan with 0 AI reminders used. Server-only fields (Pro, payment,
+      // AI limit) can't be set from the browser.
       allow create: if request.auth != null
                     && request.auth.uid == userId
-                    && request.resource.data.uid == request.auth.uid;
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.get('isPro', false) == false
+                    && request.resource.data.get('aiRemindersUsed', 0) == 0
+                    && !request.resource.data.keys().hasAny(serverOnlyUserFields());
 
-      // A user can update their own account document.
-      // Pro/payment fields cannot be changed from the client.
+      // A user can update their own account document (name, work type and
+      // so on), but never the Pro, payment or AI-limit fields. Only the
+      // server (Admin SDK) changes those; it isn't bound by these rules.
       allow update: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.uid == resource.data.uid
-                    && request.resource.data.isPro == resource.data.isPro
-                    && request.resource.data.proExpiresAt == resource.data.proExpiresAt;
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                         .hasAny(serverOnlyUserFields().concat(['isPro', 'aiRemindersUsed']));
 
       // Users cannot delete their account document from the client.
       allow delete: if false;

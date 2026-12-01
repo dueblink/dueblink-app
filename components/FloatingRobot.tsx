@@ -1090,7 +1090,7 @@ export default function FloatingRobot({
   const getActiveMessage = () => {
     if (pathname === '/dashboard') {
       if (isPro) {
-        return `${greeting}, ${userName}!\n\nI'm Blink, your AI Recovery Assistant. ✨\n\nI'm here to analyze your client portfolio, prioritize overdue payments, and generate smart follow-ups for you!`;
+        return `${greeting}, ${userName}!\n\nI'm Blink. ✨\n\nTap "Write reminder" on any client and I'll write the right follow-up for them.`;
       }
       return ""; 
     }
@@ -1690,7 +1690,7 @@ export default function FloatingRobot({
                 <div className="flex flex-col" suppressHydrationWarning={true}>
                   <p className="text-[10px] font-black text-[#245B92] uppercase tracking-wider leading-none">Blink</p>
                   <p className="text-[9px] font-semibold text-slate-400 tracking-wide mt-0.5">
-                    {pathname === '/dashboard' ? "Your AI Recovery Assistant" : "Your DueBlink Guide"}
+                    {pathname === '/dashboard' ? "Your follow-up writer" : "Your DueBlink Guide"}
                   </p>
                 </div>
               </div>
@@ -1867,7 +1867,7 @@ export default function FloatingRobot({
                       </span>
                     </div>
                     <p className="text-xs font-bold text-white mt-0.5 truncate max-w-[160px]">
-                      {clientPickerAction ? clientPickerAction.name : (activeActionName ? activeActionName : 'Your AI Recovery Assistant')}
+                      {clientPickerAction ? clientPickerAction.name : (activeActionName ? activeActionName : 'Blink')}
                     </p>
                   </div>
               </div>

@@ -206,7 +206,7 @@ export default function LoginPage() {
                 <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-teal-300">
                   <CheckCircle2 size={13} />
                 </div>
-                <span>Pro AI Recovery Assistant ready</span>
+                <span>Automatic follow-ups ready</span>
               </div>
             </div>
           </div>

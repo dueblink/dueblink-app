@@ -208,6 +208,18 @@ export async function POST(req: Request) {
       );
     }
 
+    // Each order can turn on Pro only once. Without this, an old payment
+    // could be sent again later to add more Pro time for free.
+    if (savedOrder && savedOrder.status === 'paid') {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Payment has already been verified.',
+        },
+        { status: 400 }
+      );
+    }
+
     const paidBillingCycle: 'monthly' | 'yearly' =
       savedOrder?.billingCycle === 'yearly' || savedOrder?.billingCycle === 'monthly'
         ? savedOrder.billingCycle
