@@ -127,7 +127,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-white text-[#0F172A] antialiased selection:bg-[#20B8BE]/20" suppressHydrationWarning={true}>
       
       {/* --- GLOBAL STICKY HEADER BAR WITH ANIMATED ACTIVE INDICATOR --- */}
-      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
           
           {/* LOGO */}

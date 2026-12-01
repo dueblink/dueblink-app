@@ -989,7 +989,7 @@ export default function LandingPage() {
 
       {/* --- GLOBAL STICKY HEADER BAR WITH FEATURES, FAQ, CONTACT, PRICING & INDEPENDENT ACTIVE INDICATORS --- */}
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
-      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
             
           {/* LOGO */}
@@ -1611,7 +1611,7 @@ export default function LandingPage() {
           {[
         { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
         { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by WhatsApp or email in one tap." },
-        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "It remembers every follow-up and gets firmer when a client goes quiet. Your client can reply in one tap: pay, or promise a date." }
+        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "Follow-ups go out on the due date, day 3 and day 7, firmer each time. Your client can reply in one tap: pay, or promise a date. Still no reply? DueBlink tells you the next step." }
           ].map((item, idx) => (
         <motion.div 
           key={idx}
@@ -2948,6 +2948,7 @@ export default function LandingPage() {
         { q: "Do I need an account?", a: "No. You can try the reminder generator right away. A free account gives you the dashboard and 15 free AI reminders every month, refilled automatically." },
         { q: "How is it different from ChatGPT?", a: "ChatGPT writes one message and forgets. DueBlink remembers every invoice and every follow-up, tells you who to chase today, and makes each reminder a little firmer when a client stays quiet." },
         { q: "What does my client see?", a: "Your normal reminder, plus a short link. It opens a simple page with the amount, a Pay now button (if you added a payment link), and three one-tap answers: I'll pay on a date, I've already paid, or there's a problem. You get an email straight away, and reminders pause until the promised date." },
+        { q: "What happens after day 7?", a: "After 3 reminders, more emails rarely help and can annoy a good client. So DueBlink stops emailing and moves them to \"Stalled\" on your dashboard. Once a week it shows you the next step: call them, offer to split the payment, or send a formal final notice with the MSME interest rule. If the client later promises a date and misses it, follow-ups start again." },
         { q: "Does it work with WhatsApp?", a: "Yes. Tap \"Send on WhatsApp\" and WhatsApp opens on your phone with the reminder ready, sent from your own number. DueBlink never sends WhatsApp messages by itself." },
         { q: "Does it work in other languages and currencies?", a: "Yes. Pick English, Hinglish, Hindi or Marathi for each client, and set their currency (₹, $, €, £, AED and more). Your totals are kept separate per currency." },
         { q: "How long until I get paid?", a: "It depends on your client, and DueBlink can't guarantee payment. What it does is make sure every follow-up goes out on time and in the right tone, so your invoices don't get forgotten." },

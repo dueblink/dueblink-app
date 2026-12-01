@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2, Target, Wallet } from 'lucide-react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { addDoc, collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { formatAmountWithCurrency, normalizeLanguage, finalReminderNote, msmeApplies, isIndianCurrency, formatTotalsByCurrency, guessDefaultCurrency, getCurrencySymbol } from '@/lib/reminderRules';
 import { auth, db, analytics } from '@/lib/firebase';
@@ -97,6 +97,10 @@ export default function DashboardPage() {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<any>(null);
+  // Settings: the name clients see on reminders and the reply page.
+  const [profileName, setProfileName] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileNotice, setProfileNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [isPro, setIsPro] = useState(false);
   // True the moment someone has ever paid for Pro, and never cleared — lets
@@ -551,7 +555,7 @@ export default function DashboardPage() {
       const parts = user.email.split('@')[0].split(/[-_\.]/);
       return parts.map((p: string) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
     }
-    return "Juned";
+    return "there";
   };
 
   const recommendation = clients.filter(c => c.status === 'Pending').sort((a, b) => Number(a.amount || 0) - Number(b.amount || 0)).pop();
@@ -896,6 +900,30 @@ export default function DashboardPage() {
     setRobotActionClientId(null);
     setRobotAction(action);
     setRobotActionNonce((n) => n + 1);
+  };
+
+  useEffect(() => {
+    setProfileName(user?.displayName || '');
+  }, [user]);
+
+  const saveProfileName = async () => {
+    const name = profileName.replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!auth.currentUser || name.length < 2) {
+      setProfileNotice('Please enter your name or business name.');
+      return;
+    }
+    setProfileSaving(true);
+    setProfileNotice('');
+    try {
+      await updateProfile(auth.currentUser, { displayName: name });
+      await updateDoc(doc(db, 'users', auth.currentUser.uid), { name });
+      setProfileName(name);
+      setProfileNotice('Saved. Your clients will see this name.');
+    } catch {
+      setProfileNotice('Could not save. Please try again.');
+    } finally {
+      setProfileSaving(false);
+    }
   };
 
   // Mark paid from anywhere (Today, Stalled, Client replies, client list).
@@ -1693,7 +1721,7 @@ export default function DashboardPage() {
       />
 
       {/* FLOATING NAVBAR — a glass bar that floats over the page on every screen size */}
-      <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
+      <nav className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/70 shadow-[0_1px_12px_rgba(15,23,42,0.04)]" suppressHydrationWarning={true}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between" suppressHydrationWarning={true}>
           
           <motion.div 
@@ -1902,8 +1930,8 @@ export default function DashboardPage() {
 
             <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4" suppressHydrationWarning={true}>
               <div className="space-y-1.5" suppressHydrationWarning={true}>
-                <h1 className="text-3xl sm:text-4xl font-black text-slate-900" suppressHydrationWarning={true}>
-                  {getGreeting()}, {getUserDisplayName()} 👋
+                <h1 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight" suppressHydrationWarning={true}>
+                  {getGreeting()}, {getUserDisplayName().split(' ')[0]} 👋
                   {isPro && (
                     <button
                       type="button"
@@ -2052,7 +2080,8 @@ export default function DashboardPage() {
                   setClientToEdit(null);
                   setIsModalOpen(true);
                 }}
-                className="w-full flex items-center justify-center gap-2 text-[#245B92] bg-white border border-[#245B92]/25 px-5 py-3.5 rounded-2xl text-sm font-bold shadow-xs hover:bg-[#245B92]/5 transition"
+                className="w-full flex items-center justify-center gap-2 text-white px-5 py-3.5 rounded-2xl text-sm font-bold shadow-md hover:opacity-95 transition"
+                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
               >
                 <Plus size={18} />
                 Add Client
@@ -2247,9 +2276,19 @@ export default function DashboardPage() {
                               </p>
                             </div>
                           ) : (
-                            <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>
-                              Add this client&apos;s WhatsApp number or email to send a reminder in one tap.
-                            </p>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2" suppressHydrationWarning={true}>
+                              <p className="text-xs text-slate-500 font-medium flex-1" suppressHydrationWarning={true}>
+                                Add this client&apos;s WhatsApp number or email to send a reminder in one tap.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => { setClientToEdit(c); setIsModalOpen(true); }}
+                                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white hover:opacity-95 transition cursor-pointer"
+                                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                              >
+                                <Plus size={14} /> Add WhatsApp or email
+                              </button>
+                            </div>
                           )}
 
                           <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100" suppressHydrationWarning={true}>
@@ -2490,7 +2529,7 @@ export default function DashboardPage() {
                     { id: 'priorities', label: "Today's priorities", sub: 'Who to chase first', Icon: Target },
                     { id: 'recommend', label: 'Write a follow-up', sub: 'For your top client', Icon: Sparkles },
                     { id: 'overdue', label: 'Find overdue', sub: 'Every late payment', Icon: AlertTriangle },
-                    { id: 'summarize', label: 'Money summary', sub: 'Owed, overdue, paid', Icon: Wallet },
+                    { id: 'summarize', label: 'Money summary', sub: 'Owed, late, paid', Icon: Wallet },
                   ] as const).map(({ id, label, sub, Icon }) => (
                     <motion.button
                       key={id}
@@ -2515,21 +2554,21 @@ export default function DashboardPage() {
             )}
 
             {clients.length > 0 && (
-            <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6" suppressHydrationWarning={true}>
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} whileHover={{ y: -2 }} className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs border-t-4 border-t-[#245B92]" suppressHydrationWarning={true}>
+            <section className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6" suppressHydrationWarning={true}>
+              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} whileHover={{ y: -2 }} className="col-span-2 md:col-span-1 bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs border-t-4 border-t-[#245B92]" suppressHydrationWarning={true}>
                 <div className="flex items-center gap-2 text-slate-400 font-bold uppercase text-[10px] mb-2" suppressHydrationWarning={true}><Layers size={14} suppressHydrationWarning={true}/> Total Outstanding</div>
                 <p className="text-2xl sm:text-3xl font-black text-slate-900 mb-1" suppressHydrationWarning={true}>{formatTotalsByCurrency(clients.filter((c) => c.status === 'Pending'))}</p>
                 <p className="text-xs font-medium text-slate-500">Outstanding across {pendingCount} {pendingCount === 1 ? 'invoice' : 'invoices'}.</p>
               </motion.div>
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.05 }} whileHover={{ y: -2 }} className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs border-t-4 border-t-[#20B8BE]" suppressHydrationWarning={true}>
+              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.05 }} whileHover={{ y: -2 }} className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs border-t-4 border-t-[#20B8BE]" suppressHydrationWarning={true}>
                 <div className="flex items-center gap-2 text-slate-400 font-bold uppercase text-[10px] mb-2" suppressHydrationWarning={true}><AlertTriangle size={14} suppressHydrationWarning={true}/> Overdue</div>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 mb-1" suppressHydrationWarning={true}>{formatTotalsByCurrency(overdueClients)}</p>
+                <p className="text-xl sm:text-3xl font-black text-slate-900 mb-1" suppressHydrationWarning={true}>{formatTotalsByCurrency(overdueClients)}</p>
                 <p className="text-xs font-medium text-slate-500">{overdueCount === 0 ? 'Nothing overdue right now.' : `${overdueCount} overdue ${overdueCount === 1 ? 'invoice' : 'invoices'}.`}</p>
               </motion.div>
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} whileHover={{ y: -2 }} className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs border-t-4 border-t-[#2BB6A8]" suppressHydrationWarning={true}>
-                <div className="flex items-center gap-2 text-slate-400 font-bold uppercase text-[10px] mb-2" suppressHydrationWarning={true}><TrendingUp size={14} suppressHydrationWarning={true}/> Recovered this month</div>
-                <p className="text-2xl sm:text-3xl font-black text-[#2BB6A8] mb-1" suppressHydrationWarning={true}>{formatTotalsByCurrency(paidThisMonth)}</p>
-                <p className="text-xs font-medium text-slate-500">{paidCount === 0 ? 'No payments recovered yet.' : `${formatTotalsByCurrency(clients.filter((c) => c.status === 'Paid'))} recovered in total.`}</p>
+              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }} whileHover={{ y: -2 }} className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs border-t-4 border-t-[#2BB6A8]" suppressHydrationWarning={true}>
+                <div className="flex items-center gap-2 text-slate-400 font-bold uppercase text-[10px] mb-2" suppressHydrationWarning={true}><TrendingUp size={14} suppressHydrationWarning={true}/> Paid this month</div>
+                <p className="text-xl sm:text-3xl font-black text-[#2BB6A8] mb-1" suppressHydrationWarning={true}>{formatTotalsByCurrency(paidThisMonth)}</p>
+                <p className="text-xs font-medium text-slate-500">{paidCount === 0 ? 'No payments yet.' : `${formatTotalsByCurrency(clients.filter((c) => c.status === 'Paid'))} paid in total.`}</p>
               </motion.div>
             </section>
             )}
@@ -2537,7 +2576,7 @@ export default function DashboardPage() {
             {clients.length > 0 && (
             <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6" suppressHydrationWarning={true}>
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4" suppressHydrationWarning={true}>
-                <h3 className="font-black uppercase text-xs tracking-widest text-slate-400" suppressHydrationWarning={true}>Client Management</h3>
+                <h3 className="font-black uppercase text-xs tracking-widest text-slate-400" suppressHydrationWarning={true}>Your clients</h3>
                 
                 <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                   <div className="relative flex-1 sm:w-64">
@@ -2564,7 +2603,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-100 text-xs font-bold">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 border-b border-slate-100 text-xs font-bold [scrollbar-width:none]">
                 {(['All', 'Pending', 'Overdue', 'Paid'] as const).map((tab) => {
                   const count = clients.filter(c => {
                     if (tab === 'All') return true;
@@ -2579,7 +2618,7 @@ export default function DashboardPage() {
                     <button
                       key={tab}
                       onClick={() => setStatusFilter(tab)}
-                      className={`px-4 py-2 rounded-xl transition cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                      className={`px-3 sm:px-4 py-2 rounded-xl transition cursor-pointer whitespace-nowrap flex items-center gap-1.5 sm:gap-2 ${
                         statusFilter === tab 
                           ? 'bg-[#245B92] text-white shadow-xs' 
                           : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
@@ -2692,7 +2731,7 @@ export default function DashboardPage() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>{c.company || c.email || 'No company'}</p>
+                            {(c.company || c.email) && <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>{c.company || c.email}</p>}
                             {c.status === 'Pending' && (() => {
                               const lastDays = getLastReminderDaysAgo(c);
                               const nextAuto = getNextAutoReminder(c);
@@ -2712,7 +2751,7 @@ export default function DashboardPage() {
                               whileHover={{ y: -1 }}
                               whileTap={{ scale: 0.96 }}
                               onClick={() => setExpandedClientId(isExpanded ? null : c.id)} 
-                              className="flex-1 sm:flex-none text-xs font-bold bg-white border border-slate-200 px-4 py-2.5 rounded-xl hover:bg-slate-50 shadow-xs transition-colors cursor-pointer text-slate-700 flex items-center justify-center gap-1.5"
+                              className="flex-1 sm:flex-none whitespace-nowrap text-xs font-bold bg-white border border-slate-200 px-4 py-2.5 rounded-xl hover:bg-slate-50 shadow-xs transition-colors cursor-pointer text-slate-700 flex items-center justify-center gap-1.5"
                               suppressHydrationWarning={true}
                             >
                               <Eye size={14} suppressHydrationWarning={true} /> {isExpanded ? 'Hide Details' : 'View'}
@@ -2721,11 +2760,10 @@ export default function DashboardPage() {
 
                             {c.status === 'Pending' ? (
                               <motion.button 
-                                whileHover={{ y: -1, boxShadow: '0 4px 10px rgba(36,91,146,0.25)' }}
+                                whileHover={{ y: -1 }}
                                 whileTap={{ scale: 0.96 }}
                                 onClick={(e) => { e.stopPropagation(); markClientPaid(c); }} 
-                                className="flex-1 sm:flex-none text-xs font-bold text-white px-4 py-2.5 rounded-xl shadow-xs transition-shadow cursor-pointer flex items-center justify-center gap-1.5" 
-                                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                                className="flex-1 sm:flex-none whitespace-nowrap text-xs font-bold text-[#147D75] bg-white border border-[#2BB6A8]/40 hover:bg-[#2BB6A8]/10 px-4 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5" 
                                 suppressHydrationWarning={true}
                               >
                                 <CheckCircle2 size={14} suppressHydrationWarning={true} /> Mark Paid
@@ -2916,16 +2954,44 @@ export default function DashboardPage() {
             className="max-w-4xl mx-auto space-y-8"
           >
             <div>
-              <h1 className="text-3xl font-black text-slate-900">Account & Settings</h1>
-              <p className="text-sm text-slate-500 font-medium mt-1">Manage your profile, billing plan and security settings.</p>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Account &amp; Settings</h1>
+              <p className="text-sm text-slate-500 font-medium mt-1">Your name, Gmail connection and plan.</p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <User className="text-[#245B92]" size={20} />
                 <h3 className="text-lg font-black text-slate-900">Profile</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="profile-name" className="text-xs font-bold text-slate-500 uppercase">Your name or business name</label>
+                  <div className="flex gap-2">
+                    <input
+                      id="profile-name"
+                      type="text"
+                      value={profileName}
+                      maxLength={60}
+                      onChange={(e) => { setProfileName(e.target.value); setProfileNotice(''); }}
+                      placeholder="e.g. Juned from Pixel Studio"
+                      className="min-w-0 flex-1 px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:border-[#245B92] focus:ring-2 focus:ring-[#245B92]/20"
+                    />
+                    {profileName.trim() !== (user?.displayName || '') && (
+                      <button
+                        type="button"
+                        onClick={saveProfileName}
+                        disabled={profileSaving}
+                        className="shrink-0 px-4 rounded-xl text-xs font-bold text-white hover:opacity-95 transition cursor-pointer disabled:opacity-60"
+                        style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                      >
+                        {profileSaving ? 'Saving…' : 'Save'}
+                      </button>
+                    )}
+                  </div>
+                  <p className={`text-[11px] font-medium ${profileNotice.startsWith('Saved') ? 'text-teal-700' : profileNotice ? 'text-rose-600' : 'text-slate-400'}`}>
+                    {profileNotice || 'Shown to your clients on reminders and the reply page.'}
+                  </p>
+                </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-500 uppercase">Email Address</label>
                   <input type="email" disabled value={user?.email || ''} className="w-full px-4 py-3 border border-slate-200 bg-slate-50 rounded-xl text-sm text-slate-600 cursor-not-allowed" />
@@ -2934,13 +3000,13 @@ export default function DashboardPage() {
             </div>
 
             {/* SEND FROM YOUR GMAIL */}
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5" suppressHydrationWarning={true}>
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-5" suppressHydrationWarning={true}>
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <Mail className="text-[#245B92]" size={20} />
-                <h3 className="text-lg font-black text-slate-900">Send reminders from your Gmail</h3>
+                <h3 className="text-base sm:text-lg font-black text-slate-900">Send reminders from your Gmail</h3>
               </div>
               <p className="text-sm text-slate-600 font-medium leading-relaxed">
-                Automatic reminders go to your clients from your own Gmail address, so they look exactly like an email you wrote. DueBlink can only send. It never reads your inbox.
+                Automatic reminders go from your own Gmail, so clients see an email from you. DueBlink can only send. It never reads your inbox.
                 {!isPro && ' Automatic reminders are a Pro feature.'}
               </p>
 
@@ -2979,8 +3045,7 @@ export default function DashboardPage() {
                   type="button"
                   onClick={connectGmail}
                   disabled={gmailBusy !== ''}
-                  className="inline-flex items-center gap-2.5 h-10 px-4 rounded-full border border-[#747775] bg-white text-sm font-medium text-[#1f1f1f] hover:bg-slate-50 transition cursor-pointer disabled:opacity-60"
-                  style={{ fontFamily: 'Roboto, Arial, sans-serif' }}
+                  className="inline-flex items-center gap-2.5 h-10 px-4 rounded-full border border-[#747775] bg-white text-sm font-semibold text-[#1f1f1f] hover:bg-slate-50 transition cursor-pointer disabled:opacity-60"
                 >
                   {gmailBusy === 'connect' ? <Loader2 size={18} className="animate-spin" /> : (
                     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -2995,7 +3060,7 @@ export default function DashboardPage() {
               <p className="text-[11px] text-slate-400 font-medium">Not connected? Reminders still go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <Crown className="text-amber-500" size={20} />
                 <h3 className="text-lg font-black text-slate-900">Billing & Subscription</h3>
@@ -3061,7 +3126,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <Shield className="text-[#245B92]" size={20} />
                 <h3 className="text-lg font-black text-slate-900">Security & Password</h3>
@@ -3136,7 +3201,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <HelpCircle className="text-[#245B92]" size={20} />
                 <h3 className="text-lg font-black text-slate-900">Help & Support</h3>
