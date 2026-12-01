@@ -68,3 +68,20 @@ export const landingChatGlobalRateLimit = new Ratelimit({
   analytics: true,
   prefix: "dueblink:landing-chat-global",
 });
+
+// Pay or Reply page: clients answering a payment request (no login).
+// Per visitor, so one person can't flood an owner with replies.
+export const clientReplyRateLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(10, "15 m"),
+  analytics: true,
+  prefix: "dueblink:client-reply",
+});
+
+// Owners asking for a client's Pay or Reply link (logged in).
+export const replyLinkRateLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(60, "15 m"),
+  analytics: true,
+  prefix: "dueblink:reply-link",
+});

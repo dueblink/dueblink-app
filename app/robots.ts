@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/dashboard', '/reset-password'],
+        disallow: ['/api/', '/dashboard', '/reset-password', '/p/'],
       },
     ],
     sitemap: 'https://www.dueblink.com/sitemap.xml',

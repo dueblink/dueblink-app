@@ -176,6 +176,8 @@ export default function DashboardPage() {
   const [reminderNotifs, setReminderNotifs] = useState(true);
 
   const [robotAction, setRobotAction] = useState<string | null>(null);
+  // Pay or Reply links already fetched, per client id.
+  const replyLinksRef = useRef<Record<string, string>>({});
   const [robotActionClientId, setRobotActionClientId] = useState<string | null>(null);
   // Goes up on every button press, so the same button works twice in a row.
   const [robotActionNonce, setRobotActionNonce] = useState(0);
@@ -1055,6 +1057,44 @@ export default function DashboardPage() {
 
   // forceStage: 'Final reminder' sends the formal final notice (from the
   // "What to do next" card), whatever stage the client is at.
+  // The client's Pay or Reply link, added to every tap-to-send message.
+  // Asked once per client, then remembered. No link (offline, error):
+  // the message is sent without it.
+  const getReplyLink = async (c: any): Promise<string> => {
+    if (replyLinksRef.current[c.id]) return replyLinksRef.current[c.id];
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) return '';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      const response = await fetch('/api/reply-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ clientId: c.id }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && typeof data.url === 'string') {
+        replyLinksRef.current[c.id] = data.url;
+        return data.url;
+      }
+    } catch {
+      // no link this time
+    }
+    return '';
+  };
+
+  const replyLinkLine = (c: any, url: string) => {
+    const lang = normalizeLanguage(c.language);
+    const label =
+      lang === 'hindi' ? 'भुगतान करें या एक टैप में जवाब दें'
+        : lang === 'marathi' ? 'पेमेंट करा किंवा एका टॅपमध्ये उत्तर द्या'
+          : lang === 'hinglish' ? 'Payment karein ya ek tap mein reply karein'
+            : 'Pay or reply in one tap';
+    return `\n\n${label}: ${url}`;
+  };
+
   const sendTapReminder = async (c: any, channel: 'whatsapp' | 'sms' | 'email', forceStage?: string) => {
     if (tapWriting) return;
 
@@ -1068,6 +1108,8 @@ export default function DashboardPage() {
 
     let message = buildTapMessage(c, days, forceStage);
     let usedAi = false;
+    // Ask for the reply link at the same time as the message.
+    const replyLinkPromise = getReplyLink(c);
 
     if (isPro) {
       setTapWriting(`${c.id}-${channel}${forceStage ? '-final' : ''}`);
@@ -1081,7 +1123,9 @@ export default function DashboardPage() {
       }
     }
 
-    const { subject, text } = message;
+    const replyLink = await replyLinkPromise;
+    const { subject } = message;
+    const text = replyLink ? `${message.text.trimEnd()}${replyLinkLine(c, replyLink)}` : message.text;
     track('send_reminder', {
       channel,
       written_by: usedAi ? 'ai' : 'template',
@@ -1130,6 +1174,50 @@ export default function DashboardPage() {
     }
   };
 
+  // ============================================================
+  // PAY OR REPLY — what the client answered on their reply page.
+  // ============================================================
+  const indiaTodayText = () =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+  // true = DueBlink waits: the client said "paid" or "problem" and the
+  // owner hasn't acted yet, or the client's promised date hasn't come.
+  const isOnHold = (c: any) => {
+    if (c.followUpHold === 'paid' || c.followUpHold === 'issue') return true;
+    return c.followUpHold === 'promise' && !!c.holdUntil && String(c.holdUntil) >= indiaTodayText();
+  };
+
+  const isPromiseMissed = (c: any) =>
+    c.followUpHold === 'promise' && !!c.holdUntil && String(c.holdUntil) < indiaTodayText();
+
+  // Answers the owner still needs to see or act on.
+  const replyClients = clients.filter(
+    (c) =>
+      c.status === 'Pending' &&
+      (c.followUpHold === 'paid' ||
+        c.followUpHold === 'issue' ||
+        (c.followUpHold === 'promise' && (!c.clientResponseSeen || isPromiseMissed(c))))
+  );
+
+  // "Got it" on a promise keeps the pause; anything else ends it, so
+  // reminders (automatic and in Today) carry on as normal.
+  const handleReply = async (c: any, keepPromise: boolean) => {
+    try {
+      await updateDoc(doc(db, 'clients', c.id), keepPromise
+        ? { clientResponseSeen: true }
+        : { followUpHold: '', holdUntil: null, clientResponseSeen: true });
+      window.dispatchEvent(new Event('clients-updated'));
+    } catch {
+      // Not saved: the card simply stays until the next try.
+    }
+  };
+
+  const shortDate = (iso: string) => {
+    const [y, m, d] = String(iso || '').slice(0, 10).split('-').map(Number);
+    if (!y || !m || !d) return '';
+    return new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(Date.UTC(y, m - 1, d)));
+  };
+
   const todayClients = clients
     .filter((c) => {
       if (c.status !== 'Pending' || !c.dueDate) return false;
@@ -1142,6 +1230,7 @@ export default function DashboardPage() {
       }).format(new Date());
       if (dueText > todayText) return false; // not due yet
       if (isStalledClient(c)) return false; // shown in the Stalled card instead
+      if (isOnHold(c)) return false; // the client answered: wait, or see "Client replies"
       const last = getLastReminderDaysAgo(c);
       return last === null || last >= 2;
     })
@@ -1155,6 +1244,7 @@ export default function DashboardPage() {
       if (c.status !== 'Pending' || !c.dueDate) return false;
       if (getDaysOverdue(c.dueDate) <= 0) return false;
       if (!isStalledClient(c)) return false;
+      if (isOnHold(c)) return false;
       const recent = [getLastReminderDaysAgo(c), daysSinceDate(c.stalledCheckedAt)].filter(
         (n): n is number => n !== null
       );
@@ -1750,6 +1840,98 @@ export default function DashboardPage() {
                 Add Client
               </motion.button>
             </div>
+            )}
+
+            {/* CLIENT REPLIES — answers from the Pay or Reply page */}
+            {replyClients.length > 0 && (
+              <section className="p-5 sm:p-8 bg-white border border-[#245B92]/20 rounded-3xl shadow-xs border-l-8 border-l-[#245B92] space-y-4" suppressHydrationWarning={true}>
+                <div className="flex items-center justify-between gap-3" suppressHydrationWarning={true}>
+                  <h2 className="text-[10px] font-black text-[#245B92] uppercase tracking-widest" suppressHydrationWarning={true}>Client replies</h2>
+                  <span className="text-[11px] font-bold text-slate-500" suppressHydrationWarning={true}>
+                    {replyClients.length} {replyClients.length === 1 ? 'answer' : 'answers'}
+                  </span>
+                </div>
+                <div className="space-y-3" suppressHydrationWarning={true}>
+                  {replyClients.map((c) => {
+                    const r = c.clientResponse || {};
+                    const missed = isPromiseMissed(c);
+                    const badge =
+                      c.followUpHold === 'paid'
+                        ? { text: 'Says already paid', cls: 'bg-amber-50 text-amber-700 border border-amber-200' }
+                        : c.followUpHold === 'issue'
+                          ? { text: 'Has a problem', cls: 'bg-rose-50 text-rose-600 border border-rose-200' }
+                          : missed
+                            ? { text: `Promise missed (${shortDate(c.holdUntil)})`, cls: 'bg-orange-50 text-orange-600 border border-orange-200' }
+                            : { text: `Will pay on ${shortDate(c.holdUntil)}`, cls: 'bg-teal-50 text-teal-700 border border-teal-200' };
+                    const advice =
+                      c.followUpHold === 'paid'
+                        ? 'Check your bank or UPI app. Reminders are paused until you decide.'
+                        : c.followUpHold === 'issue'
+                          ? 'Automatic reminders are stopped. A quick call usually sorts this out.'
+                          : missed
+                            ? 'The date has passed. Reminders have started again; ask for a firm new date.'
+                            : 'Reminders are paused until that date. If the money doesn\u2019t come, they start again on their own.';
+                    const phone = getClientPhone(c);
+                    return (
+                      <div key={c.id} className="p-4 sm:p-5 border border-slate-100 bg-slate-50/50 rounded-2xl space-y-3" suppressHydrationWarning={true}>
+                        <div className="flex items-center gap-2 flex-wrap" suppressHydrationWarning={true}>
+                          <p className="font-bold text-base text-slate-900" suppressHydrationWarning={true}>{c.name}</p>
+                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${badge.cls}`} suppressHydrationWarning={true}>{badge.text}</span>
+                        </div>
+                        <p className="text-xs text-slate-500 font-medium" suppressHydrationWarning={true}>
+                          {formatAmountWithCurrency(c.amount, c.currency)}{c.workDescription ? ` · ${c.workDescription}` : ''}
+                        </p>
+                        {r.note && (
+                          <p className="text-sm text-slate-700 bg-white border border-slate-100 rounded-xl px-3 py-2" suppressHydrationWarning={true}>
+                            &ldquo;{r.note}&rdquo;
+                          </p>
+                        )}
+                        <p className="text-sm text-slate-700 font-medium" suppressHydrationWarning={true}>{advice}</p>
+                        <div className="flex flex-wrap gap-2" suppressHydrationWarning={true}>
+                          {c.followUpHold === 'paid' && (
+                            <>
+                              <motion.button
+                                whileTap={{ scale: 0.97 }}
+                                onClick={async () => {
+                                  try {
+                                    await updateDoc(doc(db, 'clients', c.id), { status: 'Paid', paidAt: new Date().toISOString(), followUpHold: '', holdUntil: null, clientResponseSeen: true, activity: arrayUnion({ type: 'paid', at: new Date().toISOString() }) });
+                                    window.dispatchEvent(new Event('clients-updated'));
+                                  } catch {}
+                                }}
+                                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-95 transition cursor-pointer"
+                                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                                suppressHydrationWarning={true}
+                              >
+                                <CheckCircle2 size={14} /> Money received, mark paid
+                              </motion.button>
+                              <motion.button whileTap={{ scale: 0.97 }} onClick={() => handleReply(c, false)} className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer" suppressHydrationWarning={true}>
+                                Not received, resume reminders
+                              </motion.button>
+                            </>
+                          )}
+                          {c.followUpHold === 'issue' && (
+                            <>
+                              {phone && (
+                                <a href={`tel:+${phone}`} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition" suppressHydrationWarning={true}>
+                                  <PhoneCall size={14} /> Call
+                                </a>
+                              )}
+                              <motion.button whileTap={{ scale: 0.97 }} onClick={() => handleReply(c, false)} className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer" suppressHydrationWarning={true}>
+                                Sorted out, resume reminders
+                              </motion.button>
+                            </>
+                          )}
+                          {c.followUpHold === 'promise' && (
+                            <motion.button whileTap={{ scale: 0.97 }} onClick={() => handleReply(c, !missed)} className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer" suppressHydrationWarning={true}>
+                              Got it
+                            </motion.button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
 
             {/* TODAY — who to chase today, with the stage, advice and quick actions */}

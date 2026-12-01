@@ -1812,7 +1812,9 @@ export async function sendAutomatedReminderEmail(
   body: string,
   paymentLink?: string,
   replyTo?: string,
-  fromName?: string
+  fromName?: string,
+  // The client's Pay or Reply page (answer in one tap).
+  replyPageUrl?: string
 ) {
   try {
     const resend = getResendClient();
@@ -1855,13 +1857,25 @@ export async function sendAutomatedReminderEmail(
       `
       : "";
 
+    const safeReplyPageUrl =
+      typeof replyPageUrl === "string" &&
+      /^https:\/\/(www\.)?dueblink\.com\/p\/[a-zA-Z0-9]{12}$/.test(replyPageUrl.trim())
+        ? replyPageUrl.trim()
+        : "";
+
+    // A small, quiet line under the button, so it still reads like a
+    // personal email: the client can answer without writing a reply.
+    const replyPageLine = safeReplyPageUrl
+      ? `<p style="margin:${safePaymentLink ? "0" : "8px"} 0 20px;font-size:13px;line-height:1.6;color:#475569;">Can't pay today? <a href="${escapeHtml(safeReplyPageUrl)}" target="_blank" rel="noopener noreferrer" style="color:#159A9F;font-weight:700;text-decoration:underline;">Tell me when you can, in one tap</a></p>`
+      : "";
+
     const data = await resend.emails.send({
       from: reminderFrom(fromName),
       to: [toEmail],
       ...(replyTo && replyTo.trim() ? { replyTo: replyTo.trim() } : {}),
       subject,
       // Plain-text copy too: looks personal and helps delivery.
-      text: `${String(body || "").trim()}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}`,
+      text: `${String(body || "").trim()}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}${safeReplyPageUrl ? `\n\nCan't pay today? Tell me when you can: ${safeReplyPageUrl}` : ""}`,
       html: `
         <!DOCTYPE html>
         <html lang="en">
@@ -1879,6 +1893,7 @@ export async function sendAutomatedReminderEmail(
                     <td>
                       ${paragraphs}
                       ${paymentButton}
+                      ${replyPageLine}
                       <p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8;">
                         ${replyTo && replyTo.trim() ? "Sent with DueBlink. Reply to this email to reach the sender directly." : "Sent with DueBlink."}
                       </p>
@@ -2361,5 +2376,79 @@ export async function sendProExpiryReminderEmail(
       success: false,
       error,
     };
+  }
+}
+
+// ============================================================
+// Owner alert: a client answered on the Pay or Reply page
+// ============================================================
+
+export type ClientReplyType = "promise" | "paid" | "issue";
+
+export async function sendOwnerClientReplyEmail(
+  toEmail: string,
+  details: {
+    clientName: string;
+    amountText: string;
+    workDescription?: string;
+    type: ClientReplyType;
+    promisedDateText?: string;
+    note?: string;
+  }
+) {
+  try {
+    const resend = getResendClient();
+    if (!toEmail) return { success: false, error: "Missing owner email." };
+
+    const name = escapeHtml(details.clientName || "Your client");
+    const amount = escapeHtml(details.amountText || "");
+    const work = details.workDescription ? ` for ${escapeHtml(details.workDescription)}` : "";
+    const note = details.note ? escapeHtml(details.note) : "";
+
+    const headline =
+      details.type === "promise"
+        ? `${name} will pay on ${escapeHtml(details.promisedDateText || "")}`
+        : details.type === "paid"
+          ? `${name} says they've already paid`
+          : `${name} says there's a problem`;
+
+    const nextStep =
+      details.type === "promise"
+        ? "DueBlink has paused automatic reminders for this client until that date. If the money doesn't arrive, they come back on their own."
+        : details.type === "paid"
+          ? "Please check your bank or UPI app. If the money is there, mark the client as paid in DueBlink. Automatic reminders are paused until you do."
+          : "Automatic reminders are stopped for this client. A quick call usually sorts this out faster than another message.";
+
+    const subjectText =
+      details.type === "promise"
+        ? `${details.clientName} will pay on ${details.promisedDateText}`
+        : details.type === "paid"
+          ? `${details.clientName} says they've paid`
+          : `${details.clientName} reported a problem with the payment`;
+
+    const data = await resend.emails.send({
+      from: EMAIL_FROM,
+      to: [toEmail],
+      subject: subjectText,
+      html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#F8FAFC;font-family:Arial,Helvetica,sans-serif;color:#0F172A;">
+<div style="max-width:520px;margin:0 auto;padding:32px 20px;">
+  <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:28px 24px;">
+    <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#20B8BE;text-transform:uppercase;letter-spacing:0.06em;">Client reply</p>
+    <h1 style="margin:0 0 10px;font-size:20px;line-height:1.35;color:#0F172A;">${headline}</h1>
+    <p style="margin:0 0 18px;font-size:14px;color:#475569;">${amount}${work}</p>
+    ${note ? `<div style="margin:0 0 18px;padding:12px 14px;background:#F1F5F9;border-radius:10px;font-size:14px;color:#334155;line-height:1.5;"><strong>Their note:</strong><br>${note}</div>` : ""}
+    <p style="margin:0 0 22px;font-size:14px;color:#334155;line-height:1.6;">${nextStep}</p>
+    <a href="https://www.dueblink.com/dashboard" style="display:inline-block;background:linear-gradient(to right,#245B92,#20B8BE);background-color:#245B92;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px;">Open DueBlink</a>
+  </div>
+  <p style="margin:16px 0 0;text-align:center;font-size:11px;color:#94A3B8;">Sent by DueBlink because your client used your Pay or Reply link.</p>
+</div></body></html>`,
+      text: `${subjectText}\n\n${details.amountText}${details.workDescription ? ` for ${details.workDescription}` : ""}\n${details.note ? `\nTheir note: ${details.note}\n` : ""}\n${nextStep}\n\nOpen DueBlink: https://www.dueblink.com/dashboard`,
+    });
+
+    return { success: true, data };
+  } catch (error) {
+    console.error("Client reply email error:", error);
+    return { success: false, error };
   }
 }

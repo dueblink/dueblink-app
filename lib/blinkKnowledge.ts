@@ -72,6 +72,12 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - Reminder language per client: English, Hinglish, Hindi or Marathi.
 - Mark a client "Paid" and all reminders stop immediately.
 
+=== PAY OR REPLY LINK ===
+- Every reminder (automatic emails, and WhatsApp or email sent from the dashboard) includes a private link for the client.
+- The client opens it and can pay (if a payment link was added), pick a date they'll pay on, say they've already paid, or report a problem. No login needed for the client.
+- The owner gets an email straight away and sees the answer in the dashboard under "Client replies".
+- A promised date pauses automatic reminders until that date; if the money doesn't come, they start again. "Already paid" and "problem" pause reminders until the owner acts.
+
 === PHONE APP ===
 - DueBlink can be installed on a phone like an app (no app store). Android/Chrome: open the dashboard on the phone and tap "Install app". iPhone: in Safari tap Share, then "Add to Home Screen".
 - It opens straight to the dashboard (the Today list). There is no separate Play Store or App Store app.

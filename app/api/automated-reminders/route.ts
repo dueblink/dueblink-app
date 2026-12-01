@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { getAdminAuth } from "@/lib/firebaseAdminAuth";
 import { createPaymentActionToken } from "@/lib/paymentActionToken";
+import { getOrCreateReplyCode, replyUrl } from "@/lib/replyCode";
 import { generateEmailReminder } from "@/lib/generateReminder";
-import { finalReminderNote, formatAmountWithCurrency } from "@/lib/reminderRules";
+import { finalReminderNote, formatAmountWithCurrency, formatDueDateLong } from "@/lib/reminderRules";
 import {
   sendAutomatedReminderEmail,
   sendOwnerPaymentStatusEmail,
@@ -228,6 +229,10 @@ export async function GET(request: Request) {
           reminderHistory: Array.isArray(data.reminderHistory)
             ? data.reminderHistory
             : [],
+          // Pay or Reply: the client's answer pauses or stops reminders.
+          replyCode: data.replyCode || "",
+          followUpHold: (data.followUpHold as string | undefined) || "",
+          holdUntil: (data.holdUntil as string | undefined) || "",
         };
       })
       .filter((client) => {
@@ -245,6 +250,21 @@ export async function GET(request: Request) {
           : 0;
 
         if (targetStageNumber <= lastStageNumber) {
+          return false;
+        }
+
+        // Pay or Reply: the client said "already paid" or "there's a
+        // problem" -> no automatic reminders until the owner acts.
+        if (client.followUpHold === "paid" || client.followUpHold === "issue") {
+          return false;
+        }
+
+        // The client promised a date -> wait until that date has passed.
+        if (
+          client.followUpHold === "promise" &&
+          client.holdUntil &&
+          todayString <= client.holdUntil
+        ) {
           return false;
         }
 
@@ -340,6 +360,19 @@ export async function GET(request: Request) {
               : client.reminderStage === "follow-up"
               ? `Write a fresh follow-up for a payment that is ${client.daysOverdue} days overdue. Do not sound repetitive.`
               : `Write a final but professional follow-up for a payment that is ${client.daysOverdue} days overdue. Remain respectful and clear.${finalReminderNote(client)}`,
+          // A promise the client made on the Pay or Reply page that has
+          // now passed, so the email can mention it once, politely.
+          ...(client.followUpHold === "promise" && client.holdUntil
+            ? {
+                variationInstruction: `${
+                  client.reminderStage === "first"
+                    ? `Write a polite payment reminder. The payment is ${client.daysOverdue} days overdue.`
+                    : client.reminderStage === "follow-up"
+                    ? `Write a fresh follow-up for a payment that is ${client.daysOverdue} days overdue.`
+                    : `Write a final but professional follow-up for a payment that is ${client.daysOverdue} days overdue. Remain respectful and clear.${finalReminderNote(client)}`
+                } The client said they would pay by ${formatDueDateLong(client.holdUntil)}, and that date has now passed. Mention this once, kindly, and ask for a new firm date.`,
+              }
+            : {}),
           // Earlier emails to this client, so the new one is different.
           previousReminders: client.reminderHistory
             .filter((r: any) => r && r.email_body)
@@ -348,6 +381,18 @@ export async function GET(request: Request) {
               email_body: r.email_body || "",
             })),
         });
+
+        // The client's Pay or Reply page link (created once per client).
+        let replyPageUrl: string | undefined;
+        try {
+          const code = await getOrCreateReplyCode(
+            db.collection("clients").doc(client.id),
+            { replyCode: client.replyCode }
+          );
+          replyPageUrl = replyUrl(code);
+        } catch (linkError) {
+          console.error(`Reply link failed for client ${client.id}:`, linkError);
+        }
 
         // Send the email — now with the payment link (so the "Pay Now"
         // button actually renders) and the owner's email as reply-to
@@ -359,7 +404,8 @@ export async function GET(request: Request) {
           client.paymentLink,
           ownerEmail || undefined,
           // Shown as the sender: "Juned Kazi via DueBlink".
-          owner.name
+          owner.name,
+          replyPageUrl
         );
 
         if (!sendResult.success) {
