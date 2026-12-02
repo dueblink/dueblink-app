@@ -2231,18 +2231,18 @@ export default function DashboardPage() {
                               WhatsApp is the main action; email and SMS sit beside it. */}
                           {(getClientPhone(c) || c.email) ? (
                             <div className="space-y-2" suppressHydrationWarning={true}>
-                              <div className="flex flex-wrap gap-2" suppressHydrationWarning={true}>
+                              <div className="flex gap-2" suppressHydrationWarning={true}>
                                 {getClientPhone(c) && (
                                   <motion.button
                                     whileTap={{ scale: 0.97 }}
                                     onClick={() => sendTapReminder(c, 'whatsapp')}
                                     disabled={tapWriting !== null}
-                                    className="flex-[2] min-w-[140px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70"
+                                    className="flex-[1.5] min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70"
                                     style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                                     suppressHydrationWarning={true}
                                   >
                                     {tapWriting === `${c.id}-whatsapp` ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
-                                    {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'Send on WhatsApp'}
+                                    {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : <><span className="sm:hidden">WhatsApp</span><span className="hidden sm:inline">Send on WhatsApp</span></>}
                                   </motion.button>
                                 )}
                                 {c.email && (
@@ -2250,7 +2250,7 @@ export default function DashboardPage() {
                                     whileTap={{ scale: 0.97 }}
                                     onClick={() => sendTapReminder(c, 'email')}
                                     disabled={tapWriting !== null}
-                                    className={getClientPhone(c) ? 'flex-1 min-w-[96px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer' : 'flex-[2] min-w-[140px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70'}
+                                    className={getClientPhone(c) ? 'flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer' : 'flex-[1.5] min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-70'}
                                     style={getClientPhone(c) ? undefined : { background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
                                     suppressHydrationWarning={true}
                                   >
@@ -2263,7 +2263,7 @@ export default function DashboardPage() {
                                     whileTap={{ scale: 0.97 }}
                                     onClick={() => sendTapReminder(c, 'sms')}
                                     disabled={tapWriting !== null}
-                                    className="flex-1 min-w-[96px] flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
+                                    className="flex-1 min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                     suppressHydrationWarning={true}
                                   >
                                     {tapWriting === `${c.id}-sms` ? <Loader2 size={14} className="animate-spin" /> : <MessageSquare size={14} />}
@@ -2295,7 +2295,7 @@ export default function DashboardPage() {
                             <motion.button
                               whileTap={{ scale: 0.98 }}
                               onClick={() => markClientPaid(c)}
-                              className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#147D75] bg-white border border-[#2BB6A8]/40 hover:bg-[#2BB6A8]/10 transition cursor-pointer"
+                              className="mt-2 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-[#147D75] bg-white border border-[#2BB6A8]/40 hover:bg-[#2BB6A8]/10 transition cursor-pointer"
                               suppressHydrationWarning={true}
                             >
                               <CheckCircle2 size={14} suppressHydrationWarning={true} /> Mark paid
@@ -2308,10 +2308,10 @@ export default function DashboardPage() {
                                   setRobotAction('recommend');
                                   setRobotActionNonce((n) => n + 1);
                                 }}
-                                className="mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] hover:bg-[#245B92]/5 transition cursor-pointer"
+                                className="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-[#245B92] hover:bg-[#245B92]/5 transition cursor-pointer"
                                 suppressHydrationWarning={true}
                               >
-                                <Sparkles size={14} className="text-[#20B8BE]" suppressHydrationWarning={true} /> Edit with Blink first
+                                <Sparkles size={14} className="text-[#20B8BE]" suppressHydrationWarning={true} /> Edit with Blink
                               </motion.button>
                             )}
                           </div>
@@ -2395,7 +2395,7 @@ export default function DashboardPage() {
                                     className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                   >
                                     {tapWriting === `${c.id}-whatsapp` ? <Loader2 size={14} className="animate-spin" /> : <MessageCircle size={14} />}
-                                    {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'On WhatsApp'}
+                                    {tapWriting === `${c.id}-whatsapp` ? 'Writing…' : 'WhatsApp'}
                                   </motion.button>
                                 )}
                                 {c.email && (
@@ -2434,7 +2434,7 @@ export default function DashboardPage() {
                                       className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#245B92] bg-white border border-[#245B92]/20 hover:bg-[#245B92]/5 transition cursor-pointer"
                                     >
                                       {tapWriting === `${c.id}-whatsapp-final` ? <Loader2 size={14} className="animate-spin" /> : <Gavel size={14} />}
-                                      {tapWriting === `${c.id}-whatsapp-final` ? 'Writing…' : 'On WhatsApp'}
+                                      {tapWriting === `${c.id}-whatsapp-final` ? 'Writing…' : 'WhatsApp'}
                                     </motion.button>
                                   )}
                                   {c.email && (
@@ -2499,8 +2499,7 @@ export default function DashboardPage() {
                           <motion.button
                             whileTap={{ scale: 0.98 }}
                             onClick={() => markClientPaid(c)}
-                            className="w-full sm:w-auto text-sm font-bold text-white px-6 py-3 rounded-xl shadow-xs transition-shadow cursor-pointer flex items-center justify-center gap-1.5"
-                            style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+                            className="w-full sm:w-auto text-sm font-bold text-[#147D75] bg-white border border-[#2BB6A8]/40 hover:bg-[#2BB6A8]/10 px-6 py-3 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
                             suppressHydrationWarning={true}
                           >
                             <CheckCircle2 size={14} suppressHydrationWarning={true} /> Mark paid
