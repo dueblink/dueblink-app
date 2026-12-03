@@ -1,0 +1,48 @@
+# DueBlink
+
+> DueBlink helps Indian agencies, studios and consultants get their pending client payments paid. It tracks who owes money, follows up on time by WhatsApp and email, lets the client reply in one tap, and tells the owner what to do when a client goes quiet.
+
+Website: https://www.dueblink.com
+Made in India by Juned Kazi (https://junedkazi.in).
+Support: support@dueblink.com
+
+## Who it is for
+
+Indian agencies, studios and consultants who do project or monthly work for business clients and don't use billing software. For example: marketing and social media agencies, web and app developers, consultants, video editors and photographers, interior designers and architects.
+
+## What it does
+
+- Tracks every pending payment (client, amount, due date), whatever tool the bill was made in.
+- Shows a "Today" list of who to chase and how firmly, with a ready message that opens in WhatsApp, email or SMS in one tap.
+- Pro: sends automatic email follow-ups on the due date, 3 days later and 7 days later, firmer each time.
+- Pay or Reply link in every reminder: the client can pay, promise a payment date, say they already paid, or report a problem in one tap, with no login. The owner gets an email straight away.
+- Reminders pause when the client promises a date, and start again if the date is missed.
+- After 3 ignored reminders, emails stop and DueBlink suggests next steps: call, offer to split the payment, or send a formal notice (including the MSME 45-day rule).
+- AI-written reminders in English, Hinglish, Hindi or Marathi, matched to the stage.
+- Pro: automatic reminders can be sent from the user's own Gmail (send-only permission).
+
+## Pricing
+
+- Free: ₹0, 15 AI reminders a month.
+- Pro: ₹299 a month or ₹2,499 a year ($9 a month or $89 a year outside India). Includes automatic follow-ups, the Blink writer and unlimited AI reminders.
+- Current prices: https://www.dueblink.com/pricing
+
+## Key pages
+
+- Home: https://www.dueblink.com/
+- Pricing: https://www.dueblink.com/pricing
+- About DueBlink and its founder: https://www.dueblink.com/about
+- How automatic reminders work: https://www.dueblink.com/help/automated-reminders
+- Guide: Client not paying? What to do: https://www.dueblink.com/guides/client-not-paying
+- Guide: MSME 45-day payment rule: https://www.dueblink.com/guides/msme-45-day-payment-rule
+- Free tool: WhatsApp payment reminder: https://www.dueblink.com/tools/whatsapp-payment-reminder
+- Free tool: Payment reminder email templates: https://www.dueblink.com/tools/payment-reminder-email-templates
+- Free tool: Payment reminder messages in Hindi: https://www.dueblink.com/tools/payment-reminder-message-hindi
+- Free tool: Late payment interest calculator: https://www.dueblink.com/tools/late-payment-interest-calculator
+- Free tool: Invoice due date calculator: https://www.dueblink.com/tools/invoice-due-date-calculator
+
+## What DueBlink is not
+
+- Not invoicing or accounting software. It works with bills made anywhere.
+- Not a debt collection agency. It helps owners follow up politely with their own clients.
+- It cannot guarantee payment.

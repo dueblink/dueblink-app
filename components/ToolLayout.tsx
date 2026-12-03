@@ -266,7 +266,7 @@ export function ToolFooter() {
           <div className="flex flex-col gap-3" suppressHydrationWarning={true}>
             <p className="text-xs font-black text-[#0F172A]" suppressHydrationWarning={true}>Product</p>
             <a href="/#dashboard-preview" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Dashboard</a>
-            <a href="/#automated-reminders" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Automatic reminders</a>
+            <a href="/help/automated-reminders" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Automatic reminders</a>
             <a href="/#how-it-works" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>How it works</a>
             <a href="/pricing" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Pricing</a>
           </div>
@@ -275,6 +275,7 @@ export function ToolFooter() {
             <p className="text-xs font-black text-[#0F172A]" suppressHydrationWarning={true}>Resources</p>
             <a href="/#reminder-examples" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Reminder examples</a>
             <a href="/#faq" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>FAQ</a>
+            <a href="/about" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>About DueBlink</a>
             <a href="/contact" className="text-xs font-medium text-slate-500 hover:text-[#245B92] transition-colors w-fit" suppressHydrationWarning={true}>Contact us</a>
           </div>
 

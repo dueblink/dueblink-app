@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2, Target, Wallet } from 'lucide-react';
+import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2, Target, Wallet, House, Settings, LogOut } from 'lucide-react';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { addDoc, collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { formatAmountWithCurrency, normalizeLanguage, finalReminderNote, msmeApplies, isIndianCurrency, formatTotalsByCurrency, guessDefaultCurrency, getCurrencySymbol } from '@/lib/reminderRules';
@@ -97,6 +97,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<any>(null);
+  // Phone bottom bar: which tab is highlighted.
+  const [mobileTab, setMobileTab] = useState<'home' | 'clients' | 'blink' | 'settings'>('home');
   // Settings: the name clients see on reminders and the reply page.
   const [profileName, setProfileName] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
@@ -891,6 +893,28 @@ export default function DashboardPage() {
 
   // Written off: the user has given up on this payment. The client leaves
   // the Today list and the totals; "Undo" puts it back to pending.
+  // Phone bottom bar: go to a part of the dashboard, like tabs in an app.
+  const goMobile = (tab: 'home' | 'clients' | 'blink' | 'settings') => {
+    setMobileMenuOpen(false);
+    setMobileTab(tab);
+    if (tab === 'settings') {
+      setActiveTab('settings');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setActiveTab('overview');
+    if (tab === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const id = tab === 'clients' ? 'client-list' : 'ask-blink';
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 80);
+  };
+
   // "Ask Blink" buttons on the dashboard (Pro). Free users see the upgrade popup.
   const askBlink = (action: 'priorities' | 'recommend' | 'overdue' | 'summarize') => {
     if (!isPro) {
@@ -1787,7 +1811,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex md:hidden items-center" suppressHydrationWarning={true}>
+          <div className="hidden items-center" suppressHydrationWarning={true}>
             <motion.button 
               whileTap={{ scale: 0.9 }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -1824,7 +1848,7 @@ export default function DashboardPage() {
         </AnimatePresence>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8" suppressHydrationWarning={true}>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-32 md:pb-8 space-y-6 sm:space-y-8" suppressHydrationWarning={true}>
         
         <AnimatePresence>
           {successMessage && (
@@ -2070,24 +2094,6 @@ export default function DashboardPage() {
 
             {/* Install DueBlink like an app (phones only, once they have a client) */}
             {clients.length > 0 && <InstallAppCard />}
-
-            {/* Mobile Quick Add Client */}
-            {clients.length > 0 && (
-            <div className="sm:hidden">
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                onClick={() => {
-                  setClientToEdit(null);
-                  setIsModalOpen(true);
-                }}
-                className="w-full flex items-center justify-center gap-2 text-white px-5 py-3.5 rounded-2xl text-sm font-bold shadow-md hover:opacity-95 transition"
-                style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
-              >
-                <Plus size={18} />
-                Add Client
-              </motion.button>
-            </div>
-            )}
 
             {/* CLIENT REPLIES — answers from the Pay or Reply page */}
             {replyClients.length > 0 && (
@@ -2514,7 +2520,7 @@ export default function DashboardPage() {
 
             {/* ASK BLINK — quick Pro actions (free users see them with a Pro tag) */}
             {clients.some((c) => c.status === 'Pending') && (
-              <section className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3" suppressHydrationWarning={true}>
+              <section id="ask-blink" className="scroll-mt-20 bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3" suppressHydrationWarning={true}>
                 <div className="flex items-center justify-between gap-3" suppressHydrationWarning={true}>
                   <p className="flex items-center gap-1.5 text-[10px] font-black text-[#245B92] uppercase tracking-widest" suppressHydrationWarning={true}>
                     <Sparkles size={13} className="text-[#20B8BE]" /> Ask Blink
@@ -2573,7 +2579,7 @@ export default function DashboardPage() {
             )}
 
             {clients.length > 0 && (
-            <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6" suppressHydrationWarning={true}>
+            <section id="client-list" className="scroll-mt-20 bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6" suppressHydrationWarning={true}>
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4" suppressHydrationWarning={true}>
                 <h3 className="font-black uppercase text-xs tracking-widest text-slate-400" suppressHydrationWarning={true}>Your clients</h3>
                 
@@ -3220,10 +3226,77 @@ export default function DashboardPage() {
                 </a>
               </div>
             </div>
+
+            {/* Phones: pricing and logout live here (no top menu on phones) */}
+            <div className="md:hidden grid grid-cols-1 gap-3 text-sm font-bold" suppressHydrationWarning={true}>
+              <a href="/pricing" className="px-5 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 flex items-center justify-between">
+                <span>Plans &amp; pricing</span>
+                <span className="text-[#245B92]">→</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full px-5 py-4 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <LogOut size={16} /> Log out
+              </button>
+            </div>
           </motion.div>
         )}
 
       </main>
+
+      {/* PHONE BOTTOM BAR — app-style tabs (hidden on computers) */}
+      <nav
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] select-none"
+        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 6px)' }}
+        aria-label="App menu"
+        suppressHydrationWarning={true}
+      >
+        <div className="max-w-md mx-auto grid grid-cols-5 items-end px-2 pt-1.5" suppressHydrationWarning={true}>
+          {([
+            { id: 'home', label: 'Home', Icon: House },
+            { id: 'clients', label: 'Clients', Icon: Users },
+            { id: 'add', label: 'Add', Icon: Plus },
+            { id: 'blink', label: 'Blink', Icon: Sparkles },
+            { id: 'settings', label: 'Settings', Icon: Settings },
+          ] as const).map(({ id, label, Icon }) => {
+            if (id === 'add') {
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => { setClientToEdit(null); setIsModalOpen(true); }}
+                  className="flex flex-col items-center gap-1 pb-1 cursor-pointer [-webkit-tap-highlight-color:transparent]"
+                  aria-label="Add client"
+                >
+                  <span
+                    className="-mt-6 w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-[#245B92]/30 ring-4 ring-white active:scale-95 transition-transform"
+                    style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }}
+                  >
+                    <Plus size={26} strokeWidth={2.5} />
+                  </span>
+                  <span className="text-[10px] font-bold text-slate-500">Add client</span>
+                </button>
+              );
+            }
+            const active = (id === 'settings' && activeTab === 'settings') || (id !== 'settings' && activeTab !== 'settings' && mobileTab === id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => goMobile(id)}
+                className={`relative flex flex-col items-center gap-1 py-2 cursor-pointer transition-colors [-webkit-tap-highlight-color:transparent] ${active ? 'text-[#245B92]' : 'text-slate-400'}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-gradient-to-r from-[#245B92] to-[#20B8BE]" />}
+                <Icon size={21} strokeWidth={active ? 2.4 : 2} />
+                <span className="text-[10px] font-bold">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </motion.div>
   );
 }

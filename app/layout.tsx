@@ -80,6 +80,8 @@ export const metadata: Metadata = {
 // Colour of the phone's top bar when DueBlink is opened as an app.
 export const viewport: Viewport = {
   themeColor: "#ffffff",
+  // Lets the phone bottom bar sit above the iPhone home line.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
