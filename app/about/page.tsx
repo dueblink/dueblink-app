@@ -105,6 +105,17 @@ const aboutStructuredData = {
       inLanguage: 'en-IN',
     },
     {
+      // DueBlink itself, so "about" and "worksFor" point to a real Organization.
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'DueBlink',
+      alternateName: 'Due Blink',
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/logo.png`,
+      sameAs: ['https://www.instagram.com/dueblink', 'https://x.com/DueBlink'],
+      founder: { '@id': `${SITE_URL}/#founder` },
+    },
+    {
       '@type': 'Person',
       '@id': `${SITE_URL}/#founder`,
       name: 'Juned Kazi',
