@@ -327,16 +327,16 @@ export default function AboutPage() {
                   <LinkedinIcon /> LinkedIn
                 </a>
                 <a href="https://x.com/JunedKazii" target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#245B92] bg-[#245B92]/5 border border-[#245B92]/15 px-3 py-2 rounded-xl hover:bg-[#245B92]/10 transition">
-                  <XIcon /> X
+                  <XIcon /> @JunedKazii
                 </a>
               </div>
               <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-center sm:justify-start items-center gap-x-4 gap-y-2 text-xs font-bold text-slate-500">
                 <span>Follow DueBlink:</span>
                 <a href="https://www.instagram.com/dueblink" target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-[#245B92] transition">
-                  <InstagramIcon /> Instagram
+                  <InstagramIcon /> @dueblink
                 </a>
                 <a href="https://x.com/DueBlink" target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-[#245B92] transition">
-                  <XIcon /> X
+                  <XIcon /> @DueBlink
                 </a>
                 <a href="mailto:support@dueblink.com" className="inline-flex items-center gap-1 hover:text-[#245B92] transition">
                   <Mail size={14} /> support@dueblink.com
