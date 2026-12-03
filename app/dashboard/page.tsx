@@ -3044,7 +3044,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ) : !gmail.available ? (
-                <p className="text-sm text-slate-500 font-medium">Coming soon.</p>
+                <p className="text-sm text-slate-500 font-medium">Coming soon. Until then, reminders go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
               ) : (
                 <button
                   type="button"

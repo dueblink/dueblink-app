@@ -26,7 +26,7 @@ export function buildBlinkKnowledge(): string {
 TODAY: ${today}
 
 === WHAT DUEBLINK IS ===
-- DueBlink is built for Indian agencies, studios and consultants (marketing and social media, web and app development, design, video and photo, interior design and architecture) who do project or monthly work for business clients and chase payments themselves. Anyone else with unpaid client payments can use it too, but it is designed for them.
+- DueBlink is built for agencies, studios and consultants, India-first and open worldwide (marketing and social media, web and app development, design, video and photo, interior design and architecture) who do project or monthly work for business clients and chase payments themselves. Anyone else with unpaid client payments can use it too, but it is designed for them.
 - It is not made for shops, traders or wholesalers: billing apps like Vyapar or Khatabook already suit them better.
 - You add the invoices clients haven't paid. DueBlink remembers every follow-up, tells you who to chase today, how firmly, and on which channel, and writes the reminder for you.
 - Works with invoices you already send, made anywhere (Zoho, Refrens, Word, Excel, handwritten). It is NOT an invoicing tool.

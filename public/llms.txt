@@ -1,14 +1,14 @@
 # DueBlink
 
-> DueBlink helps Indian agencies, studios and consultants get their pending client payments paid. It tracks who owes money, follows up on time by WhatsApp and email, lets the client reply in one tap, and tells the owner what to do when a client goes quiet.
+> DueBlink helps agencies, studios and consultants get their pending client payments paid. It tracks who owes money, follows up on time by WhatsApp and email, lets the client reply in one tap, and tells the owner what to do when a client goes quiet.
 
 Website: https://www.dueblink.com
-Made in India by Juned Kazi (https://junedkazi.in).
+Made in India by Juned Kazi (https://junedkazi.in). Works in any currency, with clients anywhere.
 Support: support@dueblink.com
 
 ## Who it is for
 
-Indian agencies, studios and consultants who do project or monthly work for business clients and don't use billing software. For example: marketing and social media agencies, web and app developers, consultants, video editors and photographers, interior designers and architects.
+Agencies, studios and consultants who do project or monthly work for business clients and don't use billing software. Built India-first (Hinglish, Hindi and Marathi reminders, WhatsApp, the MSME 45-day rule, UPI), and works with clients anywhere in any currency. For example: marketing and social media agencies, web and app developers, consultants, video editors and photographers, interior designers and architects.
 
 ## What it does
 

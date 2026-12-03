@@ -1309,7 +1309,7 @@ export default function LandingPage() {
     >
       DueBlink tracks who owes you, follows up on time, and tells you what to do when a client goes quiet.
       <br className="hidden sm:block" />
-      {" "}For Indian agencies, studios and consultants.
+      {" "}For agencies, studios and consultants. Built in India, works with clients anywhere.
     </motion.p>
 
     {/* CTA */}

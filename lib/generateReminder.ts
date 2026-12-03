@@ -91,7 +91,7 @@ ${reminder.email_body || ""}
   const days = Number(input.daysOverdue || 0);
 
   const buildPrompt = (attempt: number) => `
-You are writing a payment reminder email on behalf of the owner of an Indian agency,
+You are writing a payment reminder email on behalf of the owner of an agency,
 studio or consultancy, to one of their business clients. Write it exactly as that person
 would write it themselves.
 

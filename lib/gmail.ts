@@ -36,6 +36,19 @@ export function gmailConfigured(): boolean {
   return Boolean(process.env.GMAIL_CLIENT_ID && process.env.GMAIL_CLIENT_SECRET && process.env.GMAIL_TOKEN_KEY);
 }
 
+// While Google is reviewing the Gmail permission, only the emails in
+// GMAIL_ALLOWED_EMAILS (comma separated) can connect Gmail. Everyone
+// else sees "Coming soon". After Google approves, delete that variable
+// in Vercel and Gmail opens for everyone.
+export function gmailAllowedFor(email: string | null | undefined): boolean {
+  const list = String(process.env.GMAIL_ALLOWED_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (list.length === 0) return true;
+  return list.includes(String(email || "").trim().toLowerCase());
+}
+
 // Must match the redirect URIs added in Google Cloud exactly.
 export function gmailRedirectUri(requestUrl: string): string {
   const origin = new URL(requestUrl).origin;

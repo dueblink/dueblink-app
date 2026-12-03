@@ -4,7 +4,7 @@ import { pageMetadata, SITE_URL } from '@/lib/seo';
 import { ToolNav, ToolFooter } from '@/components/ToolLayout';
 import {
   ArrowRight, CalendarClock, MessageCircle, Hourglass, Target, Mail, ShieldCheck,
-  HeartHandshake, Phone, Ban, Sparkles, Globe, MapPin, Code,
+  HeartHandshake, Phone, Ban, Sparkles, Globe, MapPin, Code, CheckCircle2, AlertCircle,
 } from 'lucide-react';
 
 // Small brand marks drawn inline (the icon library has no brand logos).
@@ -133,6 +133,28 @@ const aboutStructuredData = {
   ],
 };
 
+// Only figures with a public source. Update if newer reports come out.
+const PROBLEM_STATS: { value: string; label: string; source: string; href?: string }[] = [
+  {
+    value: '₹7.34 lakh crore',
+    label: 'stuck in delayed payments to India’s small businesses (MSMEs)',
+    source: 'GAME, FISME and C2FO report, March 2024 estimate',
+    href: 'https://www.freepressjournal.in/business/quantum-of-delayed-payments-to-msmes-steadily-declines-to-734-lakh-crore-roars-positive-impact-of-policy-measures',
+  },
+  {
+    value: '1.64 lakh',
+    label: 'complaints filed on the government’s MSME Samadhaan portal in 5 years, for ₹39,058 crore',
+    source: 'MSME Samadhaan data, 2017 to 2022 (Financial Express, via KNN India)',
+    href: 'https://knnindia.co.in/news/newsdetails/msme/msmes-grapple-with-unpaid-dues-164-lakh-applications-filed-in-5-years-totaling-rs-39058-crore-on-msme-samadhaan-portal',
+  },
+  {
+    value: '45 days',
+    label: 'the most a buyer can take to pay a registered micro or small business, by law',
+    source: 'MSMED Act, 2006. Read our guide',
+    href: '/guides/msme-45-day-payment-rule',
+  },
+];
+
 const DOES = [
   { icon: Target, title: 'Tells you who to chase today', text: 'One list every morning: which client, how late, and how firm the next message should be.' },
   { icon: CalendarClock, title: 'Follows up on time', text: 'On the due date, day 3 and day 7, each message a little firmer. In English, Hinglish, Hindi or Marathi.' },
@@ -161,65 +183,135 @@ export default function AboutPage() {
 
       <ToolNav />
 
-      {/* --- HERO: photo + who and why --- */}
+      {/* --- HERO: what DueBlink is + how a client sees a reminder ---
+           (The founder photo lives in "Who's behind DueBlink" below.) */}
       <section className="relative overflow-hidden py-12 sm:py-20 px-4 border-b border-slate-100" suppressHydrationWarning={true}>
         <div className="pointer-events-none absolute -top-24 right-0 h-72 w-[36rem] max-w-full rounded-full bg-gradient-to-r from-[#245B92]/10 to-[#20B8BE]/10 blur-3xl" aria-hidden="true" />
-        <div className="relative max-w-5xl mx-auto grid md:grid-cols-12 gap-10 md:gap-14 items-center" suppressHydrationWarning={true}>
-          <div className="relative mx-auto w-full max-w-xs sm:max-w-sm md:max-w-none md:col-span-5" suppressHydrationWarning={true}>
-            <div className="absolute -inset-3 rounded-[2rem] opacity-80" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} aria-hidden="true" />
-            <div className="relative rounded-[1.6rem] overflow-hidden bg-slate-100 shadow-xl" suppressHydrationWarning={true}>
-              <Image
-                src={PHOTO}
-                alt="Juned Kazi, founder of DueBlink"
-                width={800}
-                height={999}
-                priority
-                className="w-full h-auto object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-lg flex items-center gap-2.5" suppressHydrationWarning={true}>
-              <span className="w-2 h-2 rounded-full bg-[#20B8BE]" aria-hidden="true" />
-              <span className="text-xs font-black">Juned Kazi</span>
-              <span className="text-xs font-semibold text-slate-500">Founder, DueBlink</span>
-            </div>
-          </div>
-
-          <div className="space-y-5 text-center md:text-left pt-4 md:pt-0 md:col-span-7" suppressHydrationWarning={true}>
+        <div className="relative max-w-5xl mx-auto grid md:grid-cols-12 gap-12 md:gap-14 items-center" suppressHydrationWarning={true}>
+          <div className="space-y-5 text-center md:text-left md:col-span-7" suppressHydrationWarning={true}>
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-500">
               <Sparkles size={13} className="text-[#245B92]" />
               About DueBlink
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.1]">
-              The work is done.{' '}
-              <span className="bg-gradient-to-r from-[#1C2E8F] to-[#2BB6A8] bg-clip-text text-transparent">You should get paid for it.</span>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0F172A] uppercase leading-[1.2]">
+              The work is done. You should{' '}
+              <span className="bg-gradient-to-r from-[#1C2E8F] to-[#2BB6A8] bg-clip-text text-transparent">get paid</span> for it.
             </h1>
             <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed max-w-xl mx-auto md:mx-0">
-              DueBlink helps Indian agencies, studios and consultants get their pending client payments paid. It remembers who owes you, follows up on time, and lets your client answer in one tap, so you don&apos;t have to chase.
+              DueBlink helps agencies, studios and consultants get their pending client payments paid. It remembers who owes you, follows up on time, and lets your client answer in one tap, so you don&apos;t have to chase.
             </p>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
-              <MapPin size={13} className="text-[#20B8BE]" /> Built in India by one person
+              <MapPin size={13} className="text-[#20B8BE]" /> Built in India by one person. Works with clients anywhere.
             </p>
+          </div>
+
+          {/* How your client sees a DueBlink reminder (example) */}
+          <div className="relative mx-auto w-full max-w-[320px] md:col-span-5" suppressHydrationWarning={true}>
+            <div className="absolute -inset-4 rounded-[2.2rem] opacity-15 blur-2xl" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} aria-hidden="true" />
+
+            <div className="relative" suppressHydrationWarning={true}>
+            <div className="relative bg-white border border-slate-200 rounded-[1.75rem] p-5 shadow-xl" suppressHydrationWarning={true}>
+              <p className="text-[11px] font-semibold text-slate-500">Hi Priya, payment request from <span className="font-bold text-slate-800">Pixel Studio</span></p>
+              <p className="text-3xl font-black tracking-tight mt-2">₹45,000</p>
+              <p className="text-xs text-slate-600 font-medium mt-0.5">for Website redesign</p>
+              <p className="text-[11px] font-bold text-amber-700 mt-1.5">5 days late</p>
+
+              <div className="mt-4 w-full py-2.5 rounded-xl text-white text-xs font-bold text-center" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}>
+                Pay now
+              </div>
+              <div className="mt-2 space-y-1.5" aria-hidden="true">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#245B92]/30 bg-[#245B92]/5 text-[11px] font-bold text-slate-800">
+                  <CalendarClock size={13} className="text-[#245B92]" /> I&apos;ll pay on a date
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700">
+                  <CheckCircle2 size={13} className="text-[#20B8BE]" /> I&apos;ve already paid
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700">
+                  <AlertCircle size={13} className="text-amber-600" /> There&apos;s a problem
+                </div>
+              </div>
+            </div>
+
+            {/* What the owner gets */}
+            <div className="absolute -bottom-12 -left-4 sm:-left-10 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center gap-2.5 max-w-[250px]" suppressHydrationWarning={true}>
+              <span className="w-8 h-8 shrink-0 rounded-xl bg-teal-50 flex items-center justify-center text-[#147D75]">
+                <Hourglass size={15} />
+              </span>
+              <span className="text-left">
+                <span className="block text-[11px] font-black text-slate-900 leading-tight">Priya will pay on 12 Dec</span>
+                <span className="block text-[10px] font-semibold text-slate-500 leading-tight mt-0.5">Reminders paused until then</span>
+              </span>
+            </div>
+            <div className="absolute -top-4 -right-2 sm:-right-6 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-md flex items-center gap-1.5 text-[10px] font-bold text-slate-600" suppressHydrationWarning={true}>
+              <MessageCircle size={12} className="text-[#20B8BE]" /> Day 3 follow-up sent
+            </div>
+            </div>
+            <p className="mt-20 text-center text-[11px] font-semibold text-slate-400">Example: what your client sees, in one tap</p>
           </div>
         </div>
       </section>
 
-      {/* --- STORY --- */}
+      {/* --- HOW BIG THE PROBLEM IS (sourced numbers only) --- */}
+      <section className="py-14 sm:py-20 px-4 border-b border-slate-100 bg-slate-50/60" suppressHydrationWarning={true}>
+        <div className="max-w-4xl mx-auto space-y-8" suppressHydrationWarning={true}>
+          <div className="text-center space-y-2">
+            <h2 className={h2}>Late payments are a huge problem for small businesses</h2>
+            <p className="text-sm text-slate-500 font-medium max-w-xl mx-auto">
+              Small businesses do the work first and get paid later. Too often, much later. Here is what that looks like in India, where DueBlink was built.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {PROBLEM_STATS.map((stat) => (
+              <div key={stat.value} className={`${card} space-y-2`}>
+                <p className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-[#1C2E8F] to-[#2BB6A8] bg-clip-text text-transparent">{stat.value}</p>
+                <p className="text-sm font-bold text-[#0F172A] leading-snug">{stat.label}</p>
+                <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+                  {stat.href ? (
+                    <a href={stat.href} target={stat.href.startsWith('http') ? '_blank' : undefined} rel="noopener" className="underline underline-offset-2 hover:text-[#245B92]">{stat.source}</a>
+                  ) : stat.source}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-xs text-slate-500 font-medium max-w-2xl mx-auto leading-relaxed">
+            These numbers cover all small businesses in India, not only agencies. But the pattern is the same for studios and consultants everywhere: the work is delivered, the bill goes out, and the money comes late.
+          </p>
+        </div>
+      </section>
+
+      {/* --- STORY, with the founder photo beside it --- */}
       <section className="py-14 sm:py-20 px-4 border-b border-slate-100" suppressHydrationWarning={true}>
-        <div className="max-w-2xl mx-auto space-y-5" suppressHydrationWarning={true}>
-          <h2 className={h2}>Why I built DueBlink</h2>
-          <div className="space-y-4 text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
-            <p>
-              Hi, I&apos;m Juned Kazi. I build software products, and I kept hearing the same thing from agency and studio owners: <span className="text-[#0F172A] font-bold">&ldquo;I sent the bill. They saw it. Nobody replied.&rdquo;</span>
-            </p>
-            <p>
-              Most of them don&apos;t lose money because clients refuse to pay. They lose it because nobody follows up. The work is done, the bill goes out, the client goes quiet, and chasing feels awkward. So reminders go out late, or not at all.
-            </p>
-            <p>
-              The tools didn&apos;t fit. Invoicing software only follows up on bills made inside it, and most small teams send bills from Word, PDF or WhatsApp. ChatGPT can write one polite message, but it forgets the next day and never follows up on its own.
-            </p>
-            <p>
-              So I built DueBlink: a simple place that remembers every pending payment, tells you who to chase today, follows up on time, and gives your client an easy way to answer instead of ignoring you.
-            </p>
+        <div className="max-w-4xl mx-auto grid md:grid-cols-12 gap-8 md:gap-12 items-start" suppressHydrationWarning={true}>
+          <div className="md:col-span-4 mx-auto w-full max-w-[260px] md:max-w-none" suppressHydrationWarning={true}>
+            <div className="relative" suppressHydrationWarning={true}>
+              <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-[#245B92]/10 to-[#20B8BE]/10 blur-2xl" aria-hidden="true" />
+              <Image
+                src={PHOTO}
+                alt="Juned Kazi, founder of DueBlink"
+                width={520}
+                height={650}
+                className="relative w-full h-auto rounded-3xl object-cover shadow-[0_20px_45px_-15px_rgba(15,23,42,0.35)]"
+              />
+            </div>
+            <p className="mt-4 text-center md:text-left text-sm font-black text-[#0F172A]">Juned Kazi</p>
+            <p className="text-center md:text-left text-xs font-bold text-[#20B8BE]">Founder, DueBlink</p>
+          </div>
+          <div className="md:col-span-8 space-y-5" suppressHydrationWarning={true}>
+            <h2 className={h2}>Why I built DueBlink</h2>
+            <div className="space-y-4 text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
+              <p>
+                Hi, I&apos;m Juned Kazi. I build software products, and I kept hearing the same thing from agency and studio owners: <span className="text-[#0F172A] font-bold">&ldquo;I sent the bill. They saw it. Nobody replied.&rdquo;</span>
+              </p>
+              <p>
+                Most of them don&apos;t lose money because clients refuse to pay. They lose it because nobody follows up. The work is done, the bill goes out, the client goes quiet, and chasing feels awkward. So reminders go out late, or not at all.
+              </p>
+              <p>
+                The tools didn&apos;t fit. Invoicing software only follows up on bills made inside it, and most small teams send bills from Word, PDF or WhatsApp. ChatGPT can write one polite message, but it forgets the next day and never follows up on its own.
+              </p>
+              <p>
+                So I built DueBlink: a simple place that remembers every pending payment, tells you who to chase today, follows up on time, and gives your client an easy way to answer instead of ignoring you.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -285,7 +377,7 @@ export default function AboutPage() {
             ))}
           </div>
           <p className="text-center text-xs text-slate-500 font-medium">
-            Made for agencies, studios, consultants, developers, video editors, photographers, interior designers and architects in India.
+            Made for agencies, studios, consultants, developers, video editors, photographers, interior designers and architects, in India and around the world.
           </p>
         </div>
       </section>
@@ -315,16 +407,12 @@ export default function AboutPage() {
       <section className="py-14 sm:py-20 px-4 border-b border-slate-100 bg-slate-50/60" suppressHydrationWarning={true}>
         <div className="max-w-3xl mx-auto" suppressHydrationWarning={true}>
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left shadow-xs" suppressHydrationWarning={true}>
-            <Image
-              src={PHOTO}
-              alt="Juned Kazi"
-              width={112}
-              height={112}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover object-top shrink-0 ring-4 ring-slate-50"
-            />
+            <span className="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-white text-lg font-black shadow-md" style={{ background: 'linear-gradient(135deg, #245B92, #20B8BE)' }} aria-hidden="true">
+              JK
+            </span>
             <div className="space-y-3 min-w-0">
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-[#0F172A]">Who&apos;s behind DueBlink</h2>
+                <h2 className="text-lg sm:text-xl font-black text-[#0F172A]">Talk to the founder</h2>
                 <p className="text-xs font-bold text-[#20B8BE] mt-0.5">Juned Kazi, Founder</p>
               </div>
               <p className="text-sm text-slate-600 font-medium leading-relaxed">

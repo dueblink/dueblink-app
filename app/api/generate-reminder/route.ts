@@ -386,7 +386,7 @@ ${reminder.sms_text || ''}
     }
 
     const buildPrompt = (extraNote: string) => `
-        You are an expert at writing payment follow-ups for Indian agencies, studios and consultants.
+        You are an expert at writing payment follow-ups for agencies, studios and consultants (many of them in India, some working with clients abroad).
         Your goal is to recover payments quickly while maintaining great client relationships.
        
         Details:

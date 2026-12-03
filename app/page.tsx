@@ -8,7 +8,7 @@ import { HOME_FAQS } from '@/lib/homeFaqs';
 export const metadata = pageMetadata({
   title: 'DueBlink – Get Your Pending Client Payments Paid',
   description:
-    "DueBlink tracks who owes you, sends polite payment reminders on WhatsApp and email on time, and tells you what to do when a client goes quiet. For Indian agencies, studios and consultants. Free to start.",
+    "DueBlink tracks who owes you, sends polite payment reminders on WhatsApp and email on time, and tells you what to do when a client goes quiet. For agencies, studios and consultants, in India and worldwide. Free to start.",
   path: '/',
 });
 
@@ -35,7 +35,7 @@ const schema = {
       sameAs: ['https://www.instagram.com/dueblink', 'https://x.com/DueBlink'],
       founder: { '@id': `${SITE_URL}/#founder` },
       email: 'support@dueblink.com',
-      areaServed: 'IN',
+      areaServed: 'Worldwide',
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
@@ -72,7 +72,7 @@ const schema = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web browser',
       description:
-        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for Indian agencies, studios and consultants.',
+        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for agencies, studios and consultants, in India and worldwide.',
       featureList: [
         'Client and due date tracking dashboard',
         'Today list of who to follow up, and how firmly',

@@ -16,7 +16,7 @@ const SITE_URL = "https://www.dueblink.com";
 
 const TITLE = "DueBlink – Get Paid for Every Project | For Agencies, Studios & Consultants";
 const DESCRIPTION =
-  "DueBlink tracks who owes you, follows up on WhatsApp and email on time, and tells you what to do when a client goes quiet. Built for Indian agencies, studios and consultants.";
+  "DueBlink tracks who owes you, follows up on WhatsApp and email on time, and tells you what to do when a client goes quiet. Built for agencies, studios and consultants, in India and worldwide.";
 
 export const metadata: Metadata = {
   // Lets every page use short paths like "/pricing" for its links and images.
