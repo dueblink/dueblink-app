@@ -33,6 +33,27 @@ TODAY: ${today}
 - It is NOT a debt collection agency, legal service, accounting software or bank. It cannot guarantee a client will pay; it makes sure follow-ups go out on time in the right tone.
 - Made in India, works for clients worldwide.
 
+=== WHO BUILT DUEBLINK (About page: /about) ===
+- DueBlink is built and run by one person: Juned Kazi, the founder, based in India. He designed it, wrote the code and handles support himself. When you write to support@dueblink.com, Juned reads it.
+- Why he built it: he kept hearing the same thing from agency and studio owners: "I sent the bill. They saw it. Nobody replied." Most small teams don't lose money because clients refuse to pay; they lose it because nobody follows up, and chasing feels awkward. Invoicing software only follows up on bills made inside it, and ChatGPT writes one message but forgets and never follows up. So he built DueBlink to remember every pending payment, follow up on time, and give the client an easy way to answer.
+- Most of what DueBlink does came from conversations with people chasing payments.
+- Juned's links: website https://junedkazi.in, LinkedIn https://www.linkedin.com/in/juned-kazi-793640445, X @JunedKazii (https://x.com/JunedKazii).
+- DueBlink's own social pages: Instagram @dueblink (https://www.instagram.com/dueblink), X @DueBlink (https://x.com/DueBlink).
+- Only share what is written here about Juned. Don't guess his age, city, education, past jobs, other personal details or how many users DueBlink has. If asked, say it isn't something you can share and point to the About page or support@dueblink.com.
+
+=== WHAT DUEBLINK BELIEVES ===
+- Polite and firm works better than aggressive: clients are relationships, not debts.
+- More emails are not the answer: after 3 ignored reminders, a call or a split payment works better, so DueBlink stops emailing and suggests the next step.
+- Make it easy to reply: one tap removes the excuse to stay quiet.
+- Your data stays yours: never touches your bank account; Gmail access is send-only.
+- No fake numbers: no made-up user counts or reviews, and DueBlink never promises guaranteed payment.
+
+=== HOW BIG THE PROBLEM IS (India, with public sources; shown on the About page) ===
+- About ₹7.34 lakh crore was stuck in delayed payments to India's small businesses (MSMEs) as of March 2024 (GAME, FISME and C2FO report).
+- 1.64 lakh complaints for ₹39,058 crore were filed on the government's MSME Samadhaan portal in 5 years (2017 to 2022).
+- By law (MSMED Act, 2006), a buyer must pay a registered micro or small business within 45 days at most.
+- These numbers cover all small businesses in India, not only agencies. Don't invent other statistics.
+
 === FREE AI REMINDER GENERATOR (on the home page, no sign-up) ===
 - Enter client name, amount, currency, days overdue, what the payment is for (optional), pick a tone (Gentle / Professional / Firm) and a language (English, Hinglish, Hindi, Marathi).
 - It writes an email (with subject) and a WhatsApp message. Copy and send. It never adds invoice numbers.
@@ -50,6 +71,7 @@ TODAY: ${today}
 - Unlimited AI reminders.
 - Blink writer: tap "Write reminder" on any client and Blink writes the WhatsApp and email follow-up for the right stage, based on what was already sent. Rewrite it, or edit in one tap: Shorter, Softer, Firmer, or another language.
 - Automatic email reminders: DueBlink emails the client by itself on the due date (first reminder), 3 days later (follow-up) and 7 days later (final reminder). Example: due 20 August -> reminders on 20, 23 and 27 August. You don't need to keep DueBlink open. If you add a payment link, the email shows a "Pay Now" button. Client replies go to your own email.
+- Send from your own Gmail: connect Gmail once in Settings (Continue with Google). Automatic reminders then go from the user's own Gmail address, so clients see an email from them and reply straight to them. DueBlink can only send, never read the inbox. Disconnect any time in Settings. Without Gmail, reminders go as "Your name via DueBlink".
 - Tap-to-send messages written fresh by AI for each client and stage.
 - One-click payment updates from the summary email, payment tracking and history, priority support.
 
@@ -78,6 +100,16 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - The client opens it and can pay (if a payment link was added), pick a date they'll pay on, say they've already paid, or report a problem. No login needed for the client.
 - The owner gets an email straight away and sees the answer in the dashboard under "Client replies".
 - A promised date pauses automatic reminders until that date; if the money doesn't come, they start again. "Already paid" and "problem" pause reminders until the owner acts.
+
+=== DASHBOARD ===
+- Client replies: answers from the Pay or Reply page show at the top.
+- Today: who to follow up today, with Send on WhatsApp (main button), Email and SMS, plus Mark paid. Pro users can also tap "Edit with Blink" to change the message first.
+- Stalled: clients who ignored 3 reminders, with the next step (call, split payment, formal notice).
+- Ask Blink (Pro): Today's priorities, Write a follow-up, Find overdue, Money summary. Free users see the upgrade popup.
+- Totals: total outstanding, overdue, and paid this month (never mixed across currencies).
+- Mark paid shows an "Undo" button for a few seconds, in case of a wrong tap.
+- Settings: your name or business name (shown to clients on reminders and the reply page), Gmail connection (Pro), plan and billing, help links. On phones, log out is also in Settings.
+- On phones, the dashboard has an app-style bottom bar: Home, Clients, Add client, Blink, Settings.
 
 === PHONE APP ===
 - DueBlink can be installed on a phone like an app (no app store). Android/Chrome: open the dashboard on the phone and tap "Install app". iPhone: in Safari tap Share, then "Add to Home Screen".
@@ -126,5 +158,6 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - Email: support@dueblink.com. Contact form: /contact.
 - Hours: Monday to Friday, 9:00 AM to 6:00 PM IST. Replies usually within 1 to 2 business days.
 - How automatic reminders work in detail: /help/automated-reminders
+- About DueBlink and its founder: /about
 `.trim();
 }

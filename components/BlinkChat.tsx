@@ -37,6 +37,7 @@ const LINKS: Record<string, { label: string; href: string }> = {
   terms: { label: 'Terms of service', href: '/terms' },
   help: { label: 'How reminders work', href: '/help/automated-reminders' },
   contact: { label: 'Contact the team', href: '/contact' },
+  about: { label: 'About DueBlink', href: '/about' },
 };
 
 // Splits Blink's reply into the text and its buttons. While the answer
@@ -45,7 +46,7 @@ const LINKS: Record<string, { label: string; href: string }> = {
 // The button already says it, so they're removed from the end of the reply.
 const LEFTOVER_LABELS = [
   'pricing page', 'see pricing', 'free reminder generator', 'try free generator', 'create a free account',
-  'create free account', 'free tools', 'refund policy', 'privacy policy', 'terms of service',
+  'create free account', 'free tools', 'refund policy', 'privacy policy', 'terms of service', 'about page',
   'how automatic reminders work', 'how reminders work', 'the page explaining automatic reminders',
   'contact the team', 'contact page', 'click here', 'see below',
 ];
@@ -380,6 +381,7 @@ export default function BlinkChat({ onClose }: { onClose: () => void }) {
               terms: ['terms'],
               help: ['automatic', 'automated', 'how it works'],
               contact: ['contact', 'support', 'talk', 'email', 'human'],
+              about: ['about', 'founder', 'who built', 'who made', 'juned'],
             };
             return (words[id] || []).some((w) => question.includes(w));
           };

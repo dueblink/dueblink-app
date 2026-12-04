@@ -820,7 +820,7 @@ export default function DashboardPage() {
         key: `r${i}`,
         at,
         title: r?.label || r?.title || (automatic ? `Automatic ${stageName[r?.stage] || 'reminder'} email sent` : 'Reminder sent'),
-        sub: automatic ? 'Sent automatically by DueBlink' : 'Sent by you',
+        sub: automatic ? (r?.sentVia === 'gmail' ? 'Sent automatically from your Gmail' : 'Sent automatically by DueBlink') : 'Sent by you',
         message: r?.email_body || r?.message || '',
         dot: isFinal ? 'bg-[#0F172A]' : isSplit ? 'bg-orange-600' : 'bg-[#245B92]',
         done: true,

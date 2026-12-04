@@ -349,6 +349,7 @@ export default function AutomatedRemindersPage() {
                 "Paid clients are automatically excluded from future runs.",
                 "If a client promises a date in one tap, reminders pause until that date.",
                 "After the third reminder, emails stop and the client moves to Stalled, with next steps: call, split payment or formal notice.",
+                "Connect your Gmail in Settings and reminders go from your own Gmail address. DueBlink can only send, never read.",
                 "Including a payment link in client profiles is optional.",
                 "Every reminder email has a one-tap reply link: pay, promise a date or report a problem.",
                 "The automated sequence ends cleanly after the final reminder."

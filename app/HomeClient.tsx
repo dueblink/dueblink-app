@@ -61,6 +61,14 @@ const COMPARISON_ROWS: {
     gpt: { s: 'no', t: 'No' },
   },
   {
+    label: 'Sends from your own Gmail',
+    sub: 'Clients see an email from you, and reply to you',
+    icon: Mail,
+    us: 'Yes, connect Gmail once (Pro)',
+    tools: { s: 'part', t: 'Usually from the tool\u2019s address' },
+    gpt: { s: 'no', t: 'No, you send each one' },
+  },
+  {
     label: 'Follows up on its own',
     sub: 'On the due date, day 3 and day 7',
     icon: CalendarClock,
@@ -1751,7 +1759,7 @@ export default function LandingPage() {
         {[
           { title: "Automatic reminders (Pro)", desc: "Sent on the due date, day 3 and day 7.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Paid in one click (Pro)", desc: "Mark a payment as paid straight from your email.", icon: <CheckCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "From your own Gmail (Pro)", desc: "Automatic reminders go from your Gmail address, so clients see an email from you.", icon: <Mail className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Client answers in one tap", desc: "Pay, promise a date, or report a problem. Reminders pause on their own.", icon: <MessageCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Today list", desc: "Who to follow up today, and how firmly.", icon: <CalendarClock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "When clients go quiet", desc: "A clear plan: call, split the payment, or send a final notice.", icon: <Hourglass className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
@@ -2752,7 +2760,7 @@ export default function LandingPage() {
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-black tracking-tight">Your Pro Plan is Active</h3>
-            <p className="text-xs text-slate-300 font-medium">You have full access to automatic follow-ups, unlimited AI reminders and the Blink writer.</p>
+            <p className="text-xs text-slate-300 font-medium">You have full access to automatic follow-ups, sending from your own Gmail, unlimited AI reminders and the Blink writer.</p>
         </div>
         <button 
           onClick={() => router.push('/dashboard')}
@@ -2890,6 +2898,7 @@ export default function LandingPage() {
           <ul className="space-y-4 mb-8" suppressHydrationWarning={true}>
             {[
               "Automatic follow-ups on day 0, 3 and 7",
+              "Sends from your own Gmail address",
               "Blink writes each follow-up for the right stage",
               "One-tap edits: shorter, softer, in Hindi",
               "Mark paid in one click from your email",
