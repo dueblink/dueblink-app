@@ -946,8 +946,9 @@ return (
 
                 <ul className="space-y-4 mb-8 flex-grow" suppressHydrationWarning={true}>
                   {[
-                    "Automatic follow-ups on day 0, 3 and 7",
+                    "Automatic heads-up, then follow-ups on day 0, 7 and 14",
                     "Sends from your own Gmail address",
+                    "Option to hide DueBlink branding",
                     "Blink writes each follow-up for the right stage",
                     "One-tap edits: shorter, softer, in Hindi",
                     "Mark paid in one click from your email",

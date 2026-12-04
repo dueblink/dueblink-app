@@ -255,15 +255,16 @@ export default function AutomatedRemindersPage() {
         <div className="max-w-6xl mx-auto space-y-12 text-center" suppressHydrationWarning={true}>
           <div className="space-y-2 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#20B8BE]">Reminder Schedule</span>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight uppercase">Three Reminders. One Simple Sequence.</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight uppercase">A Heads-up, Then Three Reminders.</h2>
             <p className="text-sm text-slate-500 font-medium">Each reminder is sent separately according to its structured timeline.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
             {[
+              { day: "DAY -3", title: "Friendly Heads-up", desc: "Sent 3 days before the due date. A light note so the client can plan, with no pressure." },
               { day: "DAY 0", title: "First Reminder", desc: "Sent on the client's due date when the payment reminder becomes eligible." },
-              { day: "DAY +3", title: "Follow-up", desc: "Sent three days after the due date if the invoice is still pending." },
-              { day: "DAY +7", title: "Final Reminder", desc: "Sent seven days after the due date with a firm, professional tone." }
+              { day: "DAY +7", title: "Follow-up", desc: "Sent 7 days after the due date if it is still unpaid. Asks the client to pay or name a date." },
+              { day: "DAY +14", title: "Final Reminder", desc: "Sent 14 days after the due date. Calm and firm, with a clear deadline. Never a legal threat." }
             ].map((sch, idx) => (
               <div key={idx} className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-3xs space-y-3">
                 <span className="inline-block px-3 py-1 bg-teal-50 text-[#20B8BE] text-[10px] font-black rounded-full uppercase tracking-wider">{sch.day}</span>
@@ -348,7 +349,7 @@ export default function AutomatedRemindersPage() {
                 "Only clients with active automated reminders are included.",
                 "Paid clients are automatically excluded from future runs.",
                 "If a client promises a date in one tap, reminders pause until that date.",
-                "After the third reminder, emails stop and the client moves to Stalled, with next steps: call, split payment or formal notice.",
+                "After the final reminder (day 14), emails stop and the client moves to Stalled, with next steps: call, split payment or formal notice.",
                 "Connect your Gmail in Settings and reminders go from your own Gmail address. DueBlink can only send, never read.",
                 "Including a payment link in client profiles is optional.",
                 "Every reminder email has a one-tap reply link: pay, promise a date or report a problem.",

@@ -157,7 +157,7 @@ const PROBLEM_STATS: { value: string; label: string; source: string; href?: stri
 
 const DOES = [
   { icon: Target, title: 'Tells you who to chase today', text: 'One list every morning: which client, how late, and how firm the next message should be.' },
-  { icon: CalendarClock, title: 'Follows up on time', text: 'On the due date, day 3 and day 7, each message a little firmer. In English, Hinglish, Hindi or Marathi.' },
+  { icon: CalendarClock, title: 'Follows up on time', text: 'A friendly heads-up 3 days before, then on the due date, day 7 and day 14, each message a little firmer. In English, Hinglish, Hindi or Marathi.' },
   { icon: MessageCircle, title: 'Lets your client answer in one tap', text: 'Pay now, promise a date, or report a problem. No more reminders that disappear into silence.' },
   { icon: Hourglass, title: 'Knows when to wait, and when to stop', text: 'Reminders pause when a client promises a date. After 3 ignored reminders, it suggests a call or a formal notice instead.' },
 ];
@@ -214,7 +214,7 @@ export default function AboutPage() {
               <p className="text-[11px] font-semibold text-slate-500">Hi Priya, payment request from <span className="font-bold text-slate-800">Pixel Studio</span></p>
               <p className="text-3xl font-black tracking-tight mt-2">₹45,000</p>
               <p className="text-xs text-slate-600 font-medium mt-0.5">for Website redesign</p>
-              <p className="text-[11px] font-bold text-amber-700 mt-1.5">5 days late</p>
+              <p className="text-[11px] font-bold text-amber-700 mt-1.5">7 days late</p>
 
               <div className="mt-4 w-full py-2.5 rounded-xl text-white text-xs font-bold text-center" style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}>
                 Pay now
@@ -243,7 +243,7 @@ export default function AboutPage() {
               </span>
             </div>
             <div className="absolute -top-4 -right-2 sm:-right-6 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-md flex items-center gap-1.5 text-[10px] font-bold text-slate-600" suppressHydrationWarning={true}>
-              <MessageCircle size={12} className="text-[#20B8BE]" /> Day 3 follow-up sent
+              <MessageCircle size={12} className="text-[#20B8BE]" /> Day 7 follow-up sent
             </div>
             </div>
             <p className="mt-20 text-center text-[11px] font-semibold text-slate-400">Example: what your client sees, in one tap</p>

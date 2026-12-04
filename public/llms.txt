@@ -14,7 +14,7 @@ Agencies, studios and consultants who do project or monthly work for business cl
 
 - Tracks every pending payment (client, amount, due date), whatever tool the bill was made in.
 - Shows a "Today" list of who to chase and how firmly, with a ready message that opens in WhatsApp, email or SMS in one tap.
-- Pro: sends automatic email follow-ups on the due date, 3 days later and 7 days later, firmer each time.
+- Pro: sends a friendly heads-up 3 days before the due date, then automatic email follow-ups on the due date, 7 days later and 14 days later, firmer each time. Every reminder email shows a short summary (amount, what it's for, due date) with a Pay Now button.
 - Pay or Reply link in every reminder: the client can pay, promise a payment date, say they already paid, or report a problem in one tap, with no login. The owner gets an email straight away.
 - Reminders pause when the client promises a date, and start again if the date is missed.
 - After 3 ignored reminders, emails stop and DueBlink suggests next steps: call, offer to split the payment, or send a formal notice (including the MSME 45-day rule).

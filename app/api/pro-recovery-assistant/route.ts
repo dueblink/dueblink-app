@@ -4,7 +4,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { getAdminAuth } from "@/lib/firebaseAdminAuth";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { proRecoveryAssistantRateLimit } from "@/lib/rateLimit";
-import { NATURAL_WRITING_RULES, signOffRule, clientMessageLanguageRule, finalReminderNote } from "@/lib/reminderRules";
+import { NATURAL_WRITING_RULES, signOffRule, clientMessageLanguageRule, finalReminderNote, chaseReminders } from "@/lib/reminderRules";
 
 // Ensure this Next.js route is always dynamic and never cached on the server side
 export const dynamic = 'force-dynamic';
@@ -304,7 +304,8 @@ export async function POST(req: Request) {
     //   - whether they've gone quiet on every stage ("stalled")
     // ============================================================
     const getEscalationStage = (c: any) => {
-      const history = Array.isArray(c.reminderHistory) ? c.reminderHistory : [];
+      // A heads-up before the due date doesn't count as a chase.
+      const history = chaseReminders(c.reminderHistory);
       const sentCount = history.length;
       const last = history[history.length - 1] || null;
       const lastChannel = last?.channel || null;

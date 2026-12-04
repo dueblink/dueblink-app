@@ -364,7 +364,7 @@ export default function InvoiceDueDateCalculatorClient() {
             <Clock className="w-8 h-8 mx-auto text-white/90" />
             <h2 className="text-xl sm:text-2xl font-black" suppressHydrationWarning={true}>Stop tracking due dates by hand.</h2>
             <p className="text-sm text-white/85 font-medium max-w-md mx-auto" suppressHydrationWarning={true}>
-              DueBlink tracks every due date, follows up on the due date, day 3 and day 7, and your client can reply in one tap: pay or promise a date.
+              DueBlink tracks every due date, sends a heads-up 3 days before, then follows up on the due date, day 7 and day 14, and your client can reply in one tap: pay or promise a date.
             </p>
             <motion.button
               whileHover={{ scale: 1.02 }}

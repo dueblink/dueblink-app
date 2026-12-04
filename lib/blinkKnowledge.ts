@@ -70,8 +70,9 @@ TODAY: ${today}
 === PRO PLAN ===
 - Unlimited AI reminders.
 - Blink writer: tap "Write reminder" on any client and Blink writes the WhatsApp and email follow-up for the right stage, based on what was already sent. Rewrite it, or edit in one tap: Shorter, Softer, Firmer, or another language.
-- Automatic email reminders: DueBlink emails the client by itself on the due date (first reminder), 3 days later (follow-up) and 7 days later (final reminder). Example: due 20 August -> reminders on 20, 23 and 27 August. You don't need to keep DueBlink open. If you add a payment link, the email shows a "Pay Now" button. Client replies go to your own email.
+- Automatic email reminders: DueBlink emails the client by itself: a friendly heads-up 3 days before the due date, then on the due date (first reminder), 7 days later (follow-up) and 14 days later (final reminder). Example: due 20 August -> heads-up on 17 August, reminders on 20 August, 27 August and 3 September. The heads-up is skipped if the client is added less than 2 days before the due date. You don't need to keep DueBlink open. Every automatic email is a plain, personal-looking message signed with your name, plus a small box with the amount, what it's for and the due date, a "Pay Now" button (if you added a payment link) and a "Can't pay today? Tell me when you can" link. Client replies go to your own email.
 - Send from your own Gmail: connect Gmail once in Settings (Continue with Google). Automatic reminders then go from the user's own Gmail address, so clients see an email from them and reply straight to them. DueBlink can only send, never read the inbox. Disconnect any time in Settings. Without Gmail, reminders go as "Your name via DueBlink".
+- Hide DueBlink branding: Pro users can turn on "Hide \"Sent with DueBlink\"" in Settings, and the small "Sent with DueBlink" line disappears from their automatic reminder emails.
 - Tap-to-send messages written fresh by AI for each client and stage.
 - One-click payment updates from the summary email, payment tracking and history, priority support.
 
@@ -116,8 +117,9 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 - It opens straight to the dashboard (the Today list). There is no separate Play Store or App Store app.
 
 === WHEN A CLIENT IGNORES YOU ===
-- Stages: first reminder -> follow-up -> firm final reminder -> "stalled".
-- Final reminder: amount, what it is for, days overdue, a clear 3-day deadline and the next step (formal recovery, which may include a legal notice). Optional: a late fee line (only if the client agreed to it) and, for Indian clients, an MSME/Udyam line about interest under the MSMED Act, 2006.
+- Stages: friendly heads-up (before the due date, Pro automatic emails only) -> first reminder -> follow-up -> firm final reminder -> "stalled".
+- How the messages are written: clear amount and date, one easy action (pay, or reply with a date), a polite way out if it's already paid, firmer each time, never rude, no guilt, no threats.
+- Final reminder: amount, what it is for, days overdue, a clear 3-day deadline, says it is the last message about it, and that you'll call to sort it out and may take formal next steps. It never threatens a legal notice; that is a separate "formal final notice" the owner can choose to send from Stalled. Optional: a late fee line (only if the client agreed to it) and, for Indian clients, an MSME/Udyam line about interest under the MSMED Act, 2006.
 - Stalled clients get a "What to do next" card: call them, ask for their accounts team, pause work, send a formal final notice, formal options (legal notice; MSME Samadhaan if Udyam-registered), or mark as written off. Not legal advice; check with a lawyer or CA.
 - MSME rule (India): buyers must pay registered MSMEs within 45 days, or owe compound interest at 3x the RBI bank rate. Udyam registration is free and online (udyamregistration.gov.in) and usually only protects work done after registering.
 

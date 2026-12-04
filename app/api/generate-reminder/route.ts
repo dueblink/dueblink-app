@@ -357,15 +357,20 @@ ${reminder.sms_text || ''}
     // Instead the reminder says what the payment is for, e.g. "Website design".
     const workDescription = cleanWorkDescription(body.workDescription);
     const dueDateText = formatDueDateLong(body.dueDate);
-    const daysOverdueNumber = Math.max(0, Number(body.daysOverdue ?? 7) || 0);
+    // Negative = not due yet (a heads-up before the due date).
+    const daysOverdueNumber = Math.min(3650, Math.max(-30, Math.round(Number(body.daysOverdue ?? 7) || 0)));
+    // Same schedule as the automatic emails: heads-up before the due
+    // date, first on the due date, follow-up from day 7, final from day 14.
     const stage =
       typeof body.stage === 'string' && body.stage.trim()
         ? body.stage.trim()
-        : daysOverdueNumber >= 7
-          ? 'final'
-          : daysOverdueNumber >= 3
-            ? 'follow-up'
-            : 'first';
+        : daysOverdueNumber < 0
+          ? 'before'
+          : daysOverdueNumber >= 14
+            ? 'final'
+            : daysOverdueNumber >= 7
+              ? 'follow-up'
+              : 'first';
 
     // One clean amount, e.g. "₹5,000" (never "₹ INR 5,000").
     const amountDueText = formatAmountWithCurrency(body.amount, body.currency);
@@ -392,7 +397,7 @@ ${reminder.sms_text || ''}
         Details:
         - Client Name: ${body.clientName}
         - Amount Due: ${amountDueText}
-        - Days Overdue: ${body.daysOverdue || '7'} days
+        - Days Overdue: ${daysOverdueNumber < 0 ? `not late yet, due in ${Math.abs(daysOverdueNumber)} days` : daysOverdueNumber === 0 ? 'due today' : `${daysOverdueNumber} days`}
         - What the payment is for: ${workDescription || 'not given (just say "the payment")'}
         - Due date: ${dueDateText || 'not given'}
         - Never write any invoice number, bill number or reference code (no "INV-...", no "#123").
@@ -400,8 +405,9 @@ ${reminder.sms_text || ''}
        
         Tone Guidelines:
         - 'gentle': Use warm, polite, and helpful language. Assume the client simply forgot.
-        - 'professional': Use formal, direct, and objective language. Focus on the agreement.
-        - 'firm': Use urgent, clear, and assertive language. Mention the impact of the delay on operations.
+        - 'professional': Use clear, direct, and objective language. Focus on the agreement and a date.
+        - 'firm': Use calm, clear, and assertive language. Give a specific deadline and the next step.
+          No guilt, no pleading, never talk about your own cash flow or bills, no threats.
 
         ============================================================
         FRESH REMINDER REQUIREMENTS
@@ -464,6 +470,9 @@ ${reminder.sms_text || ''}
           dueDateText,
           daysOverdue: daysOverdueNumber,
           stage,
+          amountText: amountDueText,
+          // A follow-up or final written here means earlier ones were sent.
+          wroteBefore: stage === 'follow-up' || stage === 'final' || stage === 'stalled',
         })}
         - Do not mention a payment link and do not write any link placeholder
           (a link, if any, is added separately).
@@ -473,8 +482,15 @@ ${reminder.sms_text || ''}
           they work with. Greet by first name, say ${workDescription ? `it is for "${workDescription}", ` : ''}the amount${dueDateText ? ` and the due date (${dueDateText})` : ''},
           one clear ask, and a short thanks. At most one emoji, only if it
           fits the tone. Never an invoice number.
+          ${stage === 'before'
+            ? 'This is a friendly heads-up BEFORE the due date: no "overdue", no "reminder", no pressure.'
+            : stage === 'final'
+              ? 'Final: calm and firm, give the deadline, say this is the last message about it. No legal threats.'
+              : stage === 'stalled'
+                ? 'Ask what is holding it up and offer to split it or have a quick call.'
+                : 'Give two easy options: pay, or reply with a date. Add a short way out like "If it\'s already done, just let me know."'}
 
-        - SMS: Extremely brief (under 160 characters).
+        - SMS: Extremely brief (under 160 characters). Amount, ${stage === 'before' ? 'due date' : 'one clear ask'}, and the sender's first name if known.
 
         - Psychology Note: Explain in one sentence why this specific
           tone and approach is best for this situation.

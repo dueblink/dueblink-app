@@ -894,18 +894,23 @@ export default function AddClientModal({
 
                     <div className="space-y-2 text-xs font-semibold text-slate-600">
                       <div className="flex items-center justify-between">
+                        <span>Friendly heads-up</span>
+                        <span className="text-slate-400">3 days before</span>
+                      </div>
+
+                      <div className="flex items-center justify-between">
                         <span>First reminder</span>
                         <span className="text-slate-400">On due date</span>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <span>Follow-up</span>
-                        <span className="text-slate-400">3 days later</span>
+                        <span className="text-slate-400">7 days late</span>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <span>Final reminder</span>
-                        <span className="text-slate-400">7 days later</span>
+                        <span className="text-slate-400">14 days late</span>
                       </div>
                     </div>
                   </div>

@@ -1120,8 +1120,9 @@ export async function sendProWelcomeEmail(
                                             line-height:1.5;
                                           "
                                         >
-                                          On the due date, day 3
-                                          and day 7.
+                                          A heads-up 3 days before,
+                                          then on the due date, day 7
+                                          and day 14.
                                         </div>
 
                                       </td>
@@ -1805,8 +1806,35 @@ function reminderFrom(fromName?: string) {
     : EMAIL_FROM;
 }
 
+// The facts shown in the small summary box under the message.
+export type ReminderSummary = {
+  amount: string; // "₹45,000"
+  work?: string; // "Website design"
+  dueDate?: string; // "20 November 2026"
+  daysOverdue?: number; // negative = not due yet
+  stage?: string; // before | first | follow-up | final
+};
+
+// "20 November 2026 · 7 days overdue" (or "· due today", "· in 3 days").
+function summaryDueText(summary: ReminderSummary): string {
+  const days = Number(summary.daysOverdue);
+  const date = String(summary.dueDate || "").trim();
+  if (!Number.isFinite(days)) return date;
+  const when =
+    days < 0
+      ? `in ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`
+      : days === 0
+        ? "due today"
+        : `${days} ${days === 1 ? "day" : "days"} overdue`;
+  return date ? `${date} · ${when}` : when.charAt(0).toUpperCase() + when.slice(1);
+}
+
 // The reminder email itself (HTML + plain text), shared by both ways
 // of sending it: DueBlink's own address (Resend) or the owner's Gmail.
+// It stays a plain, personal-looking email (so it lands in Primary,
+// not Promotions): the message, then one small clean box with the
+// amount, what it's for and the due date, the Pay Now button and the
+// "Can't pay today?" link.
 export function buildAutomatedReminderContent(opts: {
   subject: string;
   body: string;
@@ -1815,8 +1843,18 @@ export function buildAutomatedReminderContent(opts: {
   // (only when sent from DueBlink's address with a reply-to).
   replyToShown?: boolean;
   replyPageUrl?: string;
+  summary?: ReminderSummary;
+  // Pro setting: no "Sent with DueBlink" line at the bottom.
+  hideBrand?: boolean;
 }) {
-  const { subject, body, paymentLink, replyToShown, replyPageUrl } = opts;
+  const { subject, body, paymentLink, replyToShown, replyPageUrl, summary, hideBrand } = opts;
+
+  // Footer line. Hidden brand: only the reply hint remains (when the
+  // email comes from DueBlink's address), or nothing at all.
+  const footerText = hideBrand
+    ? replyToShown ? "Reply to this email to reach the sender directly." : ""
+    : replyToShown ? "Sent with DueBlink. Reply to this email to reach the sender directly." : "Sent with DueBlink.";
+  const beforeDue = summary?.stage === "before" || Number(summary?.daysOverdue) < 0;
 
   // Paragraphs: a blank line starts a new paragraph, a single
   // line break stays a line break (for the sign-off).
@@ -1839,14 +1877,14 @@ export function buildAutomatedReminderContent(opts: {
 
   const paymentButton = safePaymentLink
     ? `
-      <table border="0" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;">
+      <table border="0" cellpadding="0" cellspacing="0" style="margin:${summary ? "14px 0 0" : "8px 0 20px"};">
         <tr>
           <td style="border-radius:8px;background:#159A9F;">
             <a
               href="${escapeHtml(safePaymentLink)}"
               target="_blank"
               rel="noopener noreferrer"
-              style="display:inline-block;padding:12px 24px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:8px;"
+              style="display:inline-block;padding:11px 22px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:8px;"
             >
               Pay Now
             </a>
@@ -1862,13 +1900,56 @@ export function buildAutomatedReminderContent(opts: {
       ? replyPageUrl.trim()
       : "";
 
+  // Before the due date it's a softer "Need more time?".
+  const replyAsk = beforeDue ? "Need more time?" : "Can't pay today?";
+  const replyLinkText = beforeDue ? "Let me know, in one tap" : "Tell me when you can, in one tap";
+
   // A small, quiet line under the button, so it still reads like a
   // personal email: the client can answer without writing a reply.
   const replyPageLine = safeReplyPageUrl
-    ? `<p style="margin:${safePaymentLink ? "0" : "8px"} 0 20px;font-size:13px;line-height:1.6;color:#475569;">Can't pay today? <a href="${escapeHtml(safeReplyPageUrl)}" target="_blank" rel="noopener noreferrer" style="color:#159A9F;font-weight:700;text-decoration:underline;">Tell me when you can, in one tap</a></p>`
+    ? `<p style="margin:${summary ? "12px 0 0" : `${safePaymentLink ? "0" : "8px"} 0 20px`};font-size:13px;line-height:1.6;color:#475569;">${replyAsk} <a href="${escapeHtml(safeReplyPageUrl)}" target="_blank" rel="noopener noreferrer" style="color:#159A9F;font-weight:700;text-decoration:underline;">${replyLinkText}</a></p>`
     : "";
 
-  const text = `${String(body || "").trim()}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}${safeReplyPageUrl ? `\n\nCan't pay today? Tell me when you can: ${safeReplyPageUrl}` : ""}`;
+  // The summary box: three short rows, then the button and the link.
+  const summaryRows = summary
+    ? [
+        ["Amount", escapeHtml(summary.amount), true],
+        ...(summary.work ? [["For", escapeHtml(summary.work), false]] : []),
+        ...(summary.dueDate || Number.isFinite(Number(summary.daysOverdue))
+          ? [["Due", escapeHtml(summaryDueText(summary)), false]]
+          : []),
+      ]
+        .map(
+          ([label, value, strong]) => `
+            <tr>
+              <td style="padding:3px 14px 3px 0;font-size:13px;line-height:1.5;color:#64748B;white-space:nowrap;vertical-align:baseline;width:64px;">${label}</td>
+              <td style="padding:3px 0;vertical-align:baseline;font-size:${strong ? "16px" : "14px"};line-height:1.5;color:#0F172A;font-weight:${strong ? "700" : "500"};">${value}</td>
+            </tr>`
+        )
+        .join("")
+    : "";
+
+  const summaryBox = summary
+    ? `
+      <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:460px;margin:4px 0 8px;border:1px solid #E2E8F0;border-radius:10px;border-collapse:separate;">
+        <tr>
+          <td style="padding:14px 16px 16px;">
+            <table border="0" cellpadding="0" cellspacing="0">${summaryRows}</table>
+            ${paymentButton}
+            ${replyPageLine}
+          </td>
+        </tr>
+      </table>
+    `
+    : `${paymentButton}${replyPageLine}`;
+
+  const summaryText = summary
+    ? `\n\nAmount: ${summary.amount}${summary.work ? `\nFor: ${summary.work}` : ""}${
+        summary.dueDate || Number.isFinite(Number(summary.daysOverdue)) ? `\nDue: ${summaryDueText(summary)}` : ""
+      }`
+    : "";
+
+  const text = `${String(body || "").trim()}${summaryText}${safePaymentLink ? `\n\nPay here: ${safePaymentLink}` : ""}${safeReplyPageUrl ? `\n\n${replyAsk} ${beforeDue ? "Let me know" : "Tell me when you can"}: ${safeReplyPageUrl}` : ""}`;
 
   const html = `
     <!DOCTYPE html>
@@ -1886,11 +1967,10 @@ export function buildAutomatedReminderContent(opts: {
               <tr>
                 <td>
                   ${paragraphs}
-                  ${paymentButton}
-                  ${replyPageLine}
-                  <p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8;">
-                    ${replyToShown ? "Sent with DueBlink. Reply to this email to reach the sender directly." : "Sent with DueBlink."}
-                  </p>
+                  ${summaryBox}
+                  ${footerText ? `<p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8;">
+                    ${footerText}
+                  </p>` : ""}
                 </td>
               </tr>
             </table>
@@ -1912,7 +1992,11 @@ export async function sendAutomatedReminderEmail(
   replyTo?: string,
   fromName?: string,
   // The client's Pay or Reply page (answer in one tap).
-  replyPageUrl?: string
+  replyPageUrl?: string,
+  // Amount, what it's for and due date, shown in a small box.
+  summary?: ReminderSummary,
+  // Pro setting: no "Sent with DueBlink" line.
+  hideBrand?: boolean
 ) {
   try {
     const resend = getResendClient();
@@ -1923,6 +2007,8 @@ export async function sendAutomatedReminderEmail(
       paymentLink,
       replyToShown: hasReplyTo,
       replyPageUrl,
+      summary,
+      hideBrand,
     });
 
     const data = await resend.emails.send({

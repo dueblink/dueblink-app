@@ -70,7 +70,7 @@ const COMPARISON_ROWS: {
   },
   {
     label: 'Follows up on its own',
-    sub: 'On the due date, day 3 and day 7',
+    sub: 'A heads-up before, then on the due date, day 7 and day 14',
     icon: CalendarClock,
     us: 'Yes, getting firmer each time',
     tools: { s: 'part', t: 'Some do, with fixed templates' },
@@ -385,7 +385,7 @@ export default function LandingPage() {
     setAmount('25000');
     setCurrency('₹ INR');
     setWorkDescription('Website design');
-    setDaysOverdue('7');
+    setDaysOverdue('2');
     setTone('gentle');
     track('try_example');
     setExampleQueued(true);
@@ -773,10 +773,14 @@ export default function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Same schedule as the automatic emails: before the due date a
+  // heads-up, then first reminder, follow-up from day 7, final from day 14.
   const getStageLabel = () => {
-    if (tone === 'gentle') return 'Stage 1 · Gentle Reminder';
-    if (tone === 'firm') return 'Stage 3 · Firm Reminder';
-    return 'Stage 2 · Professional Follow-Up';
+    const days = Math.round(Number(daysOverdue) || 0);
+    if (days < 0) return 'Before due · Friendly Heads-up';
+    if (days >= 14) return 'Stage 3 · Final Reminder';
+    if (days >= 7) return 'Stage 2 · Follow-Up';
+    return 'Stage 1 · Friendly Reminder';
   };
 
   const handleAssistantCta = () => {
@@ -789,9 +793,11 @@ export default function LandingPage() {
 
   const handleToneChange = (selectedTone: string) => {
     setTone(selectedTone);
-    if (selectedTone === 'gentle') setDaysOverdue('7');
-    else if (selectedTone === 'professional') setDaysOverdue('14');
-    else if (selectedTone === 'firm') setDaysOverdue('21');
+    // Each tone jumps to the matching stage: friendly (due),
+    // follow-up (7+ days late), final (14+ days late).
+    if (selectedTone === 'gentle') setDaysOverdue('2');
+    else if (selectedTone === 'professional') setDaysOverdue('9');
+    else if (selectedTone === 'firm') setDaysOverdue('16');
   };
 
   const handleGenerate = async (e: React.FormEvent) => {
@@ -1478,10 +1484,10 @@ export default function LandingPage() {
           </span>
         </div>
         <p className="text-xs sm:text-[13px] text-slate-700 font-medium leading-relaxed bg-teal-50/50 border border-teal-100/70 rounded-xl rounded-tl-sm px-3 py-2.5" suppressHydrationWarning={true}>
-          {"Hi Rahul, the ₹25,000 for the website is now 5 days overdue. When will you be able to pay?"}
+          {"Hi Rahul, the ₹25,000 for the website is now 7 days overdue. Could you clear it this week, or tell me a date that works?"}
         </p>
         <p className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-400" suppressHydrationWarning={true}>
-          <Sparkles className="w-3 h-3 text-[#20B8BE]" suppressHydrationWarning={true} /> Written by DueBlink · Day 3 follow-up
+          <Sparkles className="w-3 h-3 text-[#20B8BE]" suppressHydrationWarning={true} /> Written by DueBlink · Day 7 follow-up
         </p>
       </motion.div>
     </motion.div>
@@ -1620,7 +1626,7 @@ export default function LandingPage() {
           {[
         { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
         { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by WhatsApp or email in one tap." },
-        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "Follow-ups go out on the due date, day 3 and day 7, firmer each time. Your client can reply in one tap: pay, or promise a date. Still no reply? DueBlink tells you the next step." }
+        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "Follow-ups go out on the due date, day 7 and day 14 (plus a friendly heads-up 3 days before), firmer each time. Your client can reply in one tap: pay, or promise a date. Still no reply? DueBlink tells you the next step." }
           ].map((item, idx) => (
         <motion.div 
           key={idx}
@@ -1757,7 +1763,7 @@ export default function LandingPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-left" suppressHydrationWarning={true}>
         {[
-          { title: "Automatic reminders (Pro)", desc: "Sent on the due date, day 3 and day 7.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Automatic reminders (Pro)", desc: "A heads-up 3 days before, then on the due date, day 7 and day 14.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "From your own Gmail (Pro)", desc: "Automatic reminders go from your Gmail address, so clients see an email from you.", icon: <Mail className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
           { title: "Client answers in one tap", desc: "Pay, promise a date, or report a problem. Reminders pause on their own.", icon: <MessageCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
@@ -1826,7 +1832,7 @@ export default function LandingPage() {
             <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
               <p suppressHydrationWarning={true}>Hi Rahul,</p>
               <p suppressHydrationWarning={true}>Quick reminder that the ₹25,000 payment for the website design is due today.</p>
-              <p suppressHydrationWarning={true}>Could you let me know when it will be paid? Thanks!</p>
+              <p suppressHydrationWarning={true}>Could you let me know once it's done? If it's already on its way, just ignore this. Thanks!</p>
             </div>
           </div>
         </div>
@@ -1847,13 +1853,13 @@ export default function LandingPage() {
           <div suppressHydrationWarning={true}>
             <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
               <span className="text-[10px] font-bold text-[#1E4A75] bg-[#EEF4FA] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Follow-up</span>
-              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>3 days overdue · WhatsApp</span>
+              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>7 days overdue · WhatsApp</span>
             </div>
             <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Priya Sharma <span className="text-xs font-bold text-slate-500">(Hinglish)</span></h4>
             <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
               <p suppressHydrationWarning={true}>Hi Priya,</p>
-              <p suppressHydrationWarning={true}>Social media ka ₹18,500 payment 3 din se pending hai.</p>
-              <p suppressHydrationWarning={true}>Payment kab tak ho payega? Ek date bata dijiye, thanks!</p>
+              <p suppressHydrationWarning={true}>Social media ka ₹18,500 payment 7 din se pending hai.</p>
+              <p suppressHydrationWarning={true}>Is hafte ho jayega? Nahi toh bas ek date bata dijiye. Already bhej diya ho toh bata dijiye, thanks!</p>
             </div>
           </div>
         </div>
@@ -1874,14 +1880,14 @@ export default function LandingPage() {
           <div suppressHydrationWarning={true}>
             <div className="flex items-center justify-between gap-2 mb-4" suppressHydrationWarning={true}>
               <span className="text-[10px] font-bold text-[#C24133] bg-[#FFF0EF] px-2.5 py-1 rounded-md uppercase tracking-wider" suppressHydrationWarning={true}>Final</span>
-              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>7 days overdue · Email</span>
+              <span className="text-[11px] font-semibold text-slate-500" suppressHydrationWarning={true}>14 days overdue · Email</span>
             </div>
             <h4 className="text-base font-black text-slate-800 mb-3" suppressHydrationWarning={true}>Amit Verma</h4>
             <div className="rounded-xl bg-[#F8FAFC] p-4 font-sans text-[13px] sm:text-[13.5px] text-slate-600 space-y-3 leading-relaxed border border-slate-100/60" suppressHydrationWarning={true}>
               <p suppressHydrationWarning={true}>Hi Amit,</p>
-              <p suppressHydrationWarning={true}>The ₹40,000 payment for the logo and branding is now 7 days overdue, after two reminders.</p>
+              <p suppressHydrationWarning={true}>The ₹40,000 payment for the logo and branding is now 14 days overdue, after two reminders. This is my last email about it.</p>
               <p className="font-bold text-[#99261A] bg-[#FFE4E2] p-2 rounded-lg text-[13px]" suppressHydrationWarning={true}>Please pay within 3 days, by Friday.</p>
-              <p suppressHydrationWarning={true}>{"If I don't hear back by then, I'll move to formal recovery, which may include a legal notice."}</p>
+              <p suppressHydrationWarning={true}>{"If I don't hear back by then, I'll call you to sort it out. If there's a problem with the work, just reply."}</p>
             </div>
           </div>
         </div>
@@ -2897,7 +2903,7 @@ export default function LandingPage() {
 
           <ul className="space-y-4 mb-8" suppressHydrationWarning={true}>
             {[
-              "Automatic follow-ups on day 0, 3 and 7",
+              "Automatic heads-up, then follow-ups on day 0, 7 and 14",
               "Sends from your own Gmail address",
               "Blink writes each follow-up for the right stage",
               "One-tap edits: shorter, softer, in Hindi",

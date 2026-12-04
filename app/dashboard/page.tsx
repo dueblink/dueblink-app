@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Sparkles, Loader2, X, User, Building, Mail, Phone, IndianRupee, Calendar, FileText, CheckCircle2, Layers, TrendingUp, Users, Trash2, AlertTriangle, Eye, ChevronDown, Menu, Crown, Bell, Shield, HelpCircle, Search, ArrowUpDown, Edit3, Check, MessageCircle, MessageSquare, Gavel, PhoneCall, Ban, Undo2, Target, Wallet, House, Settings, LogOut } from 'lucide-react';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { addDoc, collection, query, where, onSnapshot, doc, updateDoc, deleteDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
-import { formatAmountWithCurrency, normalizeLanguage, finalReminderNote, msmeApplies, isIndianCurrency, formatTotalsByCurrency, guessDefaultCurrency, getCurrencySymbol } from '@/lib/reminderRules';
+import { formatAmountWithCurrency, normalizeLanguage, finalReminderNote, msmeApplies, isIndianCurrency, formatTotalsByCurrency, guessDefaultCurrency, getCurrencySymbol, chaseReminders } from '@/lib/reminderRules';
 import { auth, db, analytics } from '@/lib/firebase';
 import { setUserProperties } from 'firebase/analytics';
 import { track, trackOnce } from '@/lib/track';
@@ -102,6 +102,9 @@ export default function DashboardPage() {
   // Settings: the name clients see on reminders and the reply page.
   const [profileName, setProfileName] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
+  // Pro: hide the small "Sent with DueBlink" line in reminder emails.
+  const [hideBrand, setHideBrand] = useState(false);
+  const [brandSaving, setBrandSaving] = useState(false);
   const [profileNotice, setProfileNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [isPro, setIsPro] = useState(false);
@@ -357,6 +360,7 @@ export default function DashboardPage() {
             const data = userDoc.data();
             
             if (data.billingCycle) setBillingCycle(data.billingCycle);
+            setHideBrand(data.hideDueBlinkFooter === true);
 
             // isPro, expiresAt, plan, billingCycle and upgradedAt are all
             // server-controlled fields per Firestore rules — the client is
@@ -620,7 +624,8 @@ export default function DashboardPage() {
   };
 
   const getTodayStage = (c: any, daysOverdue: number) => {
-    const sent = Array.isArray(c.reminderHistory) ? c.reminderHistory.length : 0;
+    // A heads-up before the due date doesn't count as a chase.
+    const sent = chaseReminders(c.reminderHistory).length;
     if (sent >= 3 || (sent === 2 && daysOverdue >= 21)) {
       return { label: 'Stalled', advice: 'Reminders are not working. Call them or offer to split the payment.' };
     }
@@ -637,10 +642,11 @@ export default function DashboardPage() {
   };
 
   // When the daily reminder job will next email this client, using the
-  // same rules as the job: first on the due date, follow-up from day 3,
-  // final from day 7; each stage once; at least 2 days apart.
-  const STAGE_ORDER: Record<string, number> = { first: 1, 'follow-up': 2, final: 3 };
-  const STAGE_NAMES: Record<string, string> = { first: 'first reminder', 'follow-up': 'follow-up', final: 'final reminder' };
+  // same rules as the job: a heads-up 3 days before the due date, first
+  // on the due date, follow-up from day 7, final from day 14; each stage
+  // once; at least 2 days apart.
+  const STAGE_ORDER: Record<string, number> = { before: 1, first: 2, 'follow-up': 3, final: 4 };
+  const STAGE_NAMES: Record<string, string> = { before: 'heads-up before the due date', first: 'first reminder', 'follow-up': 'follow-up', final: 'final reminder' };
 
   const getNextAutoReminder = (c: any): string => {
     if (c.status !== 'Pending') return '';
@@ -678,10 +684,10 @@ export default function DashboardPage() {
       lastSentUtc = Date.UTC(t[0], t[1] - 1, t[2]);
     }
 
-    for (let i = 0; i <= 14; i++) {
+    for (let i = 0; i <= 21; i++) {
       const dayUtc = todayUtc + i * DAY;
       const daysLate = Math.round((dayUtc - dueUtc) / DAY);
-      const stage = daysLate >= 7 ? 'final' : daysLate >= 3 ? 'follow-up' : daysLate >= 0 ? 'first' : '';
+      const stage = daysLate >= 14 ? 'final' : daysLate >= 7 ? 'follow-up' : daysLate >= 0 ? 'first' : daysLate >= -3 && daysLate <= -2 ? 'before' : '';
       if (!stage || STAGE_ORDER[stage] <= (STAGE_ORDER[last] || 0)) continue;
       if (lastSentUtc !== null && (dayUtc - lastSentUtc) / DAY < 2) continue;
 
@@ -809,7 +815,7 @@ export default function DashboardPage() {
       });
     }
 
-    const stageName: Record<string, string> = { first: 'first reminder', 'follow-up': 'follow-up', final: 'final reminder' };
+    const stageName: Record<string, string> = { before: 'heads-up', first: 'first reminder', 'follow-up': 'follow-up', final: 'final reminder' };
     (Array.isArray(c.reminderHistory) ? c.reminderHistory : []).forEach((r: any, i: number) => {
       const at = toTime(r?.sentAt);
       if (!at) return;
@@ -950,6 +956,25 @@ export default function DashboardPage() {
     }
   };
 
+  // Pro: turn the "Sent with DueBlink" email line on or off.
+  const toggleHideBrand = async () => {
+    if (!isPro) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+    if (!auth.currentUser || brandSaving) return;
+    const next = !hideBrand;
+    setHideBrand(next);
+    setBrandSaving(true);
+    try {
+      await updateDoc(doc(db, 'users', auth.currentUser.uid), { hideDueBlinkFooter: next });
+    } catch {
+      setHideBrand(!next);
+    } finally {
+      setBrandSaving(false);
+    }
+  };
+
   // Mark paid from anywhere (Today, Stalled, Client replies, client list).
   // Shows a banner with "Undo" for a few seconds, in case of a wrong tap.
   const markClientPaid = async (c: any, extra: Record<string, any> = {}) => {
@@ -1077,18 +1102,18 @@ export default function DashboardPage() {
         const msmeLine = msme ? ' Udyam (MSME) registered supplier hone ke naate, MSMED Act, 2006 ke tahat late payment par interest lagta hai.' : '';
         return {
           subject: `Final reminder: ${amount} ka payment overdue`,
-          text: `${hi}, ${amountFor} ka payment ${late}, aur pichhle reminders ke baad bhi abhi tak nahi mila hai. Yeh final reminder hai. Please ${deadline} tak payment clear kar dijiye. Tab tak payment nahi aaya toh formal recovery shuru karni padegi, jismein legal notice bhi ho sakta hai.${fee}${msmeLine} Kaam ya amount mein koi problem ho toh reply karke bata dijiye.${link}${sign}`,
+          text: `${hi}, ${amountFor} ka payment ${late}, aur pichhle reminders ke baad bhi abhi tak nahi mila hai. Is baare mein yeh mera aakhri message hai. Please ${deadline} tak payment clear kar dijiye. Tab tak payment ya jawab nahi aaya, toh phir call pe baat karte hain, aur aage formal steps lene pad sakte hain.${fee}${msmeLine} Kaam ya amount mein koi problem ho toh reply karke bata dijiye.${link}${sign}`,
         };
       }
       if (stage === 'Follow-up') {
         return {
           subject: `Follow-up: ${amount} ka payment`,
-          text: `${hi}, ${amountFor} ka payment ${late}. Kab tak bhej payenge? Please ek date bata dijiye.${link}${sign}`,
+          text: `${hi}, ${amountFor} ka payment ${late}. Kya is hafte clear ho jayega? Nahi toh bas ek date bata dijiye. Agar already bhej diya hai, toh bata dijiye.${link}${sign}`,
         };
       }
       return {
         subject: days <= 0 ? `${amount} ka payment aaj due hai` : `Reminder: ${amount} ka payment`,
-        text: `${hi}, umeed hai sab badhiya hai! Bas ek chhota sa reminder: ${amountFor} ka payment ${late}. Ho jaaye toh please bata dijiye.${link}${sign}`,
+        text: `${hi}, umeed hai sab badhiya hai! Bas ek chhota sa reminder: ${amountFor} ka payment ${late}. Ho jaaye toh please bata dijiye. Agar already bhej diya hai, toh bas bata dijiye.${link}${sign}`,
       };
     }
 
@@ -1108,18 +1133,18 @@ export default function DashboardPage() {
         const msmeLine = msme ? ' Udyam (MSME) पंजीकृत सप्लायर होने के नाते, MSMED Act, 2006 के तहत देर से भुगतान पर ब्याज लगता है।' : '';
         return {
           subject: `अंतिम रिमाइंडर: ${amount} का भुगतान बकाया`,
-          text: `${hi}, ${amountFor} का भुगतान ${late}, और पिछले रिमाइंडर के बाद भी अभी तक नहीं मिला है। यह अंतिम रिमाइंडर है। कृपया ${deadline} तक भुगतान कर दीजिए। तब तक भुगतान नहीं हुआ, तो औपचारिक वसूली की कार्रवाई शुरू करनी पड़ेगी, जिसमें कानूनी नोटिस भी शामिल हो सकता है।${fee}${msmeLine} काम या रकम में कोई समस्या हो तो कृपया जवाब देकर बताइए।${link}${sign}`,
+          text: `${hi}, ${amountFor} का भुगतान ${late}, और पिछले रिमाइंडर के बाद भी अभी तक नहीं मिला है। इस बारे में यह मेरा आख़िरी संदेश है। कृपया ${deadline} तक भुगतान कर दीजिए। तब तक भुगतान या जवाब नहीं मिला, तो फिर फ़ोन पर बात करेंगे, और आगे औपचारिक कदम उठाने पड़ सकते हैं।${fee}${msmeLine} काम या रकम में कोई समस्या हो तो कृपया जवाब देकर बताइए।${link}${sign}`,
         };
       }
       if (stage === 'Follow-up') {
         return {
           subject: `फ़ॉलो-अप: ${amount} का भुगतान`,
-          text: `${hi}, ${amountFor} का भुगतान ${late}। कृपया बता दीजिए कि भुगतान कब तक हो जाएगा?${link}${sign}`,
+          text: `${hi}, ${amountFor} का भुगतान ${late}। क्या इस हफ़्ते भुगतान हो जाएगा? नहीं तो कृपया एक तारीख बता दीजिए। अगर भुगतान भेज दिया है, तो बस बता दीजिए।${link}${sign}`,
         };
       }
       return {
         subject: days <= 0 ? `${amount} का भुगतान आज देय है` : `रिमाइंडर: ${amount} का भुगतान`,
-        text: `${hi}, आशा है आप ठीक हैं! बस एक छोटा सा रिमाइंडर: ${amountFor} का भुगतान ${late}। भुगतान हो जाए तो कृपया बता दीजिए।${link}${sign}`,
+        text: `${hi}, आशा है आप ठीक हैं! बस एक छोटा सा रिमाइंडर: ${amountFor} का भुगतान ${late}। भुगतान हो जाए तो कृपया बता दीजिए। अगर पहले ही भेज दिया है, तो बस बता दीजिए।${link}${sign}`,
       };
     }
 
@@ -1139,18 +1164,18 @@ export default function DashboardPage() {
         const msmeLine = msme ? ' Udyam (MSME) नोंदणीकृत पुरवठादार म्हणून, MSMED Act, 2006 नुसार उशिरा पेमेंटवर व्याज लागू होते.' : '';
         return {
           subject: `अंतिम रिमाइंडर: ${amount} चे पेमेंट थकित`,
-          text: `${hi}, ${amountFor} चे पेमेंट ${late}, आणि आधीच्या रिमाइंडरनंतरही अजून मिळालेले नाही. हे अंतिम रिमाइंडर आहे. कृपया ${deadline} पर्यंत पेमेंट करा. तोपर्यंत पेमेंट न झाल्यास औपचारिक वसुलीची कारवाई सुरू करावी लागेल, ज्यात कायदेशीर नोटीसही असू शकते.${fee}${msmeLine} कामात किंवा रकमेत काही अडचण असल्यास कृपया उत्तर देऊन कळवा.${link}${sign}`,
+          text: `${hi}, ${amountFor} चे पेमेंट ${late}, आणि आधीच्या रिमाइंडरनंतरही अजून मिळालेले नाही. याबद्दल हा माझा शेवटचा मेसेज आहे. कृपया ${deadline} पर्यंत पेमेंट करा. तोपर्यंत पेमेंट किंवा उत्तर न मिळाल्यास फोनवर बोलू, आणि पुढे औपचारिक पावले उचलावी लागू शकतात.${fee}${msmeLine} कामात किंवा रकमेत काही अडचण असल्यास कृपया उत्तर देऊन कळवा.${link}${sign}`,
         };
       }
       if (stage === 'Follow-up') {
         return {
           subject: `फॉलो-अप: ${amount} चे पेमेंट`,
-          text: `${hi}, ${amountFor} चे पेमेंट ${late}. कृपया पेमेंट कधीपर्यंत होईल ते कळवाल का?${link}${sign}`,
+          text: `${hi}, ${amountFor} चे पेमेंट ${late}. या आठवड्यात पेमेंट होईल का? नाहीतर कृपया एक तारीख कळवा. पेमेंट आधीच पाठवले असेल, तर फक्त कळवा.${link}${sign}`,
         };
       }
       return {
         subject: days <= 0 ? `${amount} चे पेमेंट आज देय आहे` : `रिमाइंडर: ${amount} चे पेमेंट`,
-        text: `${hi}, आशा आहे तुम्ही बरे आहात! फक्त एक छोटेसे रिमाइंडर: ${amountFor} चे पेमेंट ${late}. पेमेंट झाल्यावर कृपया कळवा.${link}${sign}`,
+        text: `${hi}, आशा आहे तुम्ही बरे आहात! फक्त एक छोटेसे रिमाइंडर: ${amountFor} चे पेमेंट ${late}. पेमेंट झाल्यावर कृपया कळवा. आधीच पाठवले असेल, तर फक्त कळवा.${link}${sign}`,
       };
     }
 
@@ -1169,19 +1194,19 @@ export default function DashboardPage() {
       const fee = lateFee ? ` As agreed, a late fee of ${lateFee} applies.` : '';
       const msmeLine = msme ? ' As a Udyam (MSME) registered supplier, delayed payments carry interest under the MSMED Act, 2006.' : '';
       return {
-        subject: `Final reminder: payment of ${amount} overdue`,
-        text: `Hi ${name}, this is my final reminder about the payment of ${amount}${forWork}, which is ${late}. Please clear it by ${deadline}. If it isn't paid by then, I'll have to move to formal recovery, which may include a legal notice.${fee}${msmeLine} If there's an issue with the work or the amount, just reply and let me know.${link}${sign}`,
+        subject: `Last reminder: ${amount} payment${forWork}`,
+        text: `Hi ${name}, this is my last message about the payment of ${amount}${forWork}, which is ${late}. Please clear it by ${deadline}. If I don't hear back by then, I'll give you a call to sort it out, and we may need to take formal next steps.${fee}${msmeLine} If there's an issue with the work or the amount, just reply and let me know.${link}${sign}`,
       };
     }
     if (stage === 'Follow-up') {
       return {
-        subject: work ? `Following up on the ${work} payment` : `Following up: payment of ${amount}`,
-        text: `Hi ${name}, following up on the payment of ${amount}${forWork}, which is ${late}. Could you let me know the date I can expect it?${link}${sign}`,
+        subject: `Following up on the ${amount} payment${forWork}`,
+        text: `Hi ${name}, following up on the payment of ${amount}${forWork}, which is ${late}. Could you clear it this week, or reply with the date I can expect it? If it's already been sent, just let me know.${link}${sign}`,
       };
     }
     return {
       subject: work ? `Payment for ${work}` : days <= 0 ? `Payment of ${amount} due today` : `Reminder: payment of ${amount}`,
-      text: `Hi ${name}, hope you're doing well! Just a quick reminder that the payment of ${amount}${forWork} is ${late}. Could you let me know once it's done?${link}${sign}`,
+      text: `Hi ${name}, hope you're doing well! Just a quick reminder that the payment of ${amount}${forWork} is ${late}. Could you let me know once it's done? If it's already on its way, just ignore this.${link}${sign}`,
     };
   };
 
@@ -1598,7 +1623,7 @@ export default function DashboardPage() {
                 <p className="text-sm font-medium text-slate-500 leading-relaxed" suppressHydrationWarning={true}>
                   {wasPro
                     ? <>Your Pro plan has ended. Renew to get <span className="font-bold text-slate-700">automatic follow-ups</span> and the Blink writer back.</>
-                    : <>With Pro, DueBlink sends <span className="font-bold text-slate-700">automatic follow-ups</span> on day 0, 3 and 7, and Blink writes each one for the right stage.</>}
+                    : <>With Pro, DueBlink sends <span className="font-bold text-slate-700">automatic follow-ups</span> (a heads-up 3 days before, then day 0, 7 and 14), and Blink writes each one for the right stage.</>}
                 </p>
               </div>
 
@@ -1937,7 +1962,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-white/90 font-medium" suppressHydrationWarning={true}>
                     {wasPro
                       ? 'Renew to get automatic follow-ups and the Blink writer back.'
-                      : 'Pro sends follow-ups on day 0, 3 and 7, and Blink writes each one for the right stage.'}
+                      : 'Pro sends a heads-up 3 days before, then follow-ups on day 0, 7 and 14, and Blink writes each one for the right stage.'}
                   </p>
                 </div>
                 <motion.button 
@@ -2681,7 +2706,7 @@ export default function DashboardPage() {
                     // (or 2 sent and 21+ days overdue) means reminders alone
                     // aren't working — flag it visibly instead of burying
                     // that signal inside the AI panel.
-                    const reminderCount = Array.isArray(c.reminderHistory) ? c.reminderHistory.length : 0;
+                    const reminderCount = chaseReminders(c.reminderHistory).length;
                     const isWrittenOff = c.status === 'Written off';
                     const isStalled = c.status === 'Pending' && (
                       reminderCount >= 3 || (reminderCount === 2 && daysOverdue >= 21)
@@ -3062,7 +3087,33 @@ export default function DashboardPage() {
               {gmailNotice && (
                 <p className={`text-xs font-bold ${gmailNotice.tone === 'good' ? 'text-teal-700' : 'text-rose-600'}`}>{gmailNotice.text}</p>
               )}
-              <p className="text-[11px] text-slate-400 font-medium">Not connected? Reminders still go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
+              {!gmail.connected && (
+                <p className="text-[11px] text-slate-400 font-medium">Not connected? Reminders still go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
+              )}
+
+              {/* Pro: hide the "Sent with DueBlink" line */}
+              <div className="border-t border-slate-100 pt-5 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    Hide &ldquo;Sent with DueBlink&rdquo;
+                    {!isPro && <span className="text-[10px] font-bold text-[#245B92] bg-[#EEF4FA] px-2 py-0.5 rounded-full">PRO</span>}
+                  </p>
+                  <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
+                    Removes the small line at the bottom of your reminder emails, so they look fully yours.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isPro && hideBrand}
+                  aria-label="Hide Sent with DueBlink in reminder emails"
+                  onClick={toggleHideBrand}
+                  disabled={brandSaving}
+                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${isPro && hideBrand ? 'bg-[#20B8BE]' : 'bg-slate-200'}`}
+                >
+                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${isPro && hideBrand ? 'translate-x-5' : ''}`} />
+                </button>
+              </div>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">

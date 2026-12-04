@@ -20,12 +20,18 @@ const cronSecret = process.env.CRON_SECRET;
 
 // ------------------------------------------------------------
 // Reminder stages, in order. A client only ever moves forward:
-// first -> follow-up -> final. Each stage is sent at most once.
+// before (heads-up) -> first -> follow-up -> final.
+// Each stage is sent at most once.
+//   before:    3 days before the due date (friendly heads-up)
+//   first:     on the due date
+//   follow-up: 7 days late
+//   final:     14 days late
 // ------------------------------------------------------------
 const STAGE_ORDER: Record<string, number> = {
-  first: 1,
-  "follow-up": 2,
-  final: 3,
+  before: 1,
+  first: 2,
+  "follow-up": 3,
+  final: 4,
 };
 
 // Never send two automatic reminders to the same client
@@ -50,19 +56,25 @@ function parseDateOnly(dateString: string) {
 }
 
 // The stage a client SHOULD be at, based on how late they are.
-// Uses ranges (3 days or more), not exact days, so a missed run
+// Uses ranges (7 days or more), not exact days, so a missed run
 // or an invoice added late still gets reminded.
+// The heads-up only goes 3 or 2 days before the due date, so there
+// is always a gap of at least 2 days before the due-date reminder.
 function getStageForDaysOverdue(daysOverdue: number): string | null {
-  if (daysOverdue >= 7) {
+  if (daysOverdue >= 14) {
     return "final";
   }
 
-  if (daysOverdue >= 3) {
+  if (daysOverdue >= 7) {
     return "follow-up";
   }
 
   if (daysOverdue >= 0) {
     return "first";
+  }
+
+  if (daysOverdue >= -3 && daysOverdue <= -2) {
+    return "before";
   }
 
   return null;
@@ -285,6 +297,8 @@ export async function GET(request: Request) {
     const results = [];
 
     const ownerProStatus = new Map<string, boolean>();
+    // Pro owners who turned off the "Sent with DueBlink" line.
+    const ownerHidesBrand = new Map<string, boolean>();
     // false = this owner has no working Gmail connection (skip it).
     const ownerGmailAllowed = new Map<string, boolean>();
 
@@ -307,6 +321,7 @@ export async function GET(request: Request) {
           const ownerData = ownerSnapshot.data() || {};
 
           isOwnerPro = Boolean(ownerData.isPro);
+          ownerHidesBrand.set(client.userId, ownerData.hideDueBlinkFooter === true);
 
           if (isOwnerPro && ownerData.proExpiresAt) {
             const expirationDate =
@@ -357,7 +372,9 @@ export async function GET(request: Request) {
           language: client.language,
           // Original stage instructions, with the real number of days late.
           variationInstruction:
-            client.reminderStage === "first"
+            client.reminderStage === "before"
+              ? `Write a short, friendly heads-up. Nothing is late: the payment is due in ${Math.abs(client.daysOverdue)} days.`
+              : client.reminderStage === "first"
               ? `Write a polite first payment reminder. The payment is ${
                   client.daysOverdue === 0 ? "due today" : `${client.daysOverdue} days overdue`
                 }.`
@@ -366,7 +383,7 @@ export async function GET(request: Request) {
               : `Write a final but professional follow-up for a payment that is ${client.daysOverdue} days overdue. Remain respectful and clear.${finalReminderNote(client)}`,
           // A promise the client made on the Pay or Reply page that has
           // now passed, so the email can mention it once, politely.
-          ...(client.followUpHold === "promise" && client.holdUntil
+          ...(client.followUpHold === "promise" && client.holdUntil && client.reminderStage !== "before"
             ? {
                 variationInstruction: `${
                   client.reminderStage === "first"
@@ -384,6 +401,8 @@ export async function GET(request: Request) {
               email_subject: r.email_subject || "",
               email_body: r.email_body || "",
             })),
+          // The email shows the Pay or Reply line under the text.
+          hasReplyPage: true,
         });
 
         // The client's Pay or Reply page link (created once per client).
@@ -406,6 +425,15 @@ export async function GET(request: Request) {
         let sendResult: { success: boolean } = { success: false };
         let sentVia: "gmail" | "dueblink" = "dueblink";
 
+        // The small summary box under the message.
+        const summary = {
+          amount: formatAmountWithCurrency(client.amount || "0", client.currency),
+          work: String(client.workDescription || "").trim(),
+          dueDate: formatDueDateLong(client.dueDate),
+          daysOverdue: client.daysOverdue,
+          stage: client.reminderStage || undefined,
+        };
+
         if (ownerGmailAllowed.get(client.userId) !== false) {
           const content = buildAutomatedReminderContent({
             subject: generatedEmail.email_subject,
@@ -413,6 +441,8 @@ export async function GET(request: Request) {
             paymentLink: client.paymentLink,
             replyToShown: false,
             replyPageUrl,
+            summary,
+            hideBrand: ownerHidesBrand.get(client.userId) === true,
           });
           const gmailResult = await sendViaGmail(client.userId, {
             fromName: owner.name,
@@ -439,7 +469,9 @@ export async function GET(request: Request) {
             ownerEmail || undefined,
             // Shown as the sender: "Juned Kazi via DueBlink".
             owner.name,
-            replyPageUrl
+            replyPageUrl,
+            summary,
+            ownerHidesBrand.get(client.userId) === true
           );
         }
 
@@ -471,11 +503,14 @@ export async function GET(request: Request) {
             email_body: generatedEmail.email_body,
             paymentLink: client.paymentLink || "",
             sentVia,
+            // Heads-up before the due date: not counted as a chase.
+            ...(client.reminderStage === "before" ? { kind: "heads_up" } : {}),
             sentAt: new Date(),
           }),
         });
 
-        if (ownerEmail) {
+        // The "Did they pay?" digest is for money that is due, not heads-ups.
+        if (ownerEmail && client.reminderStage !== "before") {
           const paidToken = createPaymentActionToken(
             client.userId,
             client.id,

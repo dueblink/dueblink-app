@@ -42,6 +42,7 @@ export type GenerateEmailReminderInput = {
   }>;
   variationInstruction?: string;
   language?: string; // the client's reminder language (english, hinglish, hindi, marathi)
+  hasReplyPage?: boolean; // the email shows the Pay or Reply link below the text
 };
 
 // Different ways to start, so emails to the same client never feel copied.
@@ -100,7 +101,7 @@ THE FACTS (use them exactly):
 - Amount: ${amountText}
 - What the payment is for: ${work || "not given (just say \"the payment\")"}
 - Due date: ${dueDateText || "not given"}
-- Days overdue: ${days <= 0 ? "due today" : `${days} days`}
+- Days overdue: ${days < 0 ? `not late, due in ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}` : days === 0 ? "due today" : `${days} days`}
 - Tone: ${input.tone || "professional"}
 - Payment link: ${input.paymentLink ? "yes (see below)" : "none"}
 
@@ -113,6 +114,7 @@ ${humanEmailRules({
   daysOverdue: days,
   stage: input.stage,
   previousSentDates: input.previousSentDates,
+  amountText,
 })}
 
 STYLE FOR THIS EMAIL: ${OPENING_STYLES[(previousReminders.length + attempt) % OPENING_STYLES.length]}
@@ -127,6 +129,8 @@ ${input.paymentLink && input.paymentLinkShownAsButton
   : input.paymentLink
     ? `PAYMENT: Mention they can pay using this exact link: ${input.paymentLink}`
     : `PAYMENT: There is no payment link. Do NOT mention a link, a button or a placeholder.`}
+${input.hasReplyPage ? `- Below your text the email also shows a small "${input.stage === "before" ? "Need more time? Let me know" : "Can't pay today? Tell me when you can"}" link. You may say they can use it to pick a date. Don't paste any link for it.` : ""}
+- Below your text the email shows a short summary (amount, what it's for, due date). Still write the facts in your own sentence once.
 
 ${signOffRule(input.senderName)}
 

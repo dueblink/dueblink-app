@@ -6,7 +6,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'How Automatic Payment Reminders Work – DueBlink Help',
   description:
-    'How DueBlink follows up for you: three reminders in one simple sequence, sent even when DueBlink is closed, and what happens when your client pays.',
+    'How DueBlink follows up for you: a friendly heads-up before the due date, then three reminders, sent even when DueBlink is closed, and what happens when your client pays.',
   path: '/help/automated-reminders',
 });
 

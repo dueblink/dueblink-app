@@ -68,9 +68,15 @@ WRITE LIKE A REAL PERSON:
   "this is to inform you", "I wanted to bring to your attention",
   "as per our records", "rest assured", "kindly be informed",
   "thank you for your prompt attention to this matter",
-  "I am writing to remind you".
+  "I am writing to remind you", "as per my last email", "per my previous email",
+  "this is your last warning", "failure to pay", "kindly do the needful".
+- Never write "URGENT", words in ALL CAPS (short names like MSME, UPI or GST
+  are fine), or more than one exclamation mark.
+- No guilt, sarcasm, shaming or begging. Don't talk about your own cash
+  problems or bills. Never sound passive-aggressive.
 - Use simple, everyday words instead, e.g. "Hope you're doing well",
-  "Could you let me know when it's done?", "Just reply here if you need anything".
+  "Could you let me know when it's done?", "Just reply here if you need anything",
+  "Thanks in advance".
 - Never write placeholders in square brackets, such as [Your Name],
   [Payment Link], [Insert Payment Link], [Invoice Number] or [Date].
 `;
@@ -102,43 +108,79 @@ export function cleanWorkDescription(value: unknown): string {
 }
 
 // The writing guide for every reminder EMAIL.
+// Stages: "before" (heads-up 3 days before the due date), "first" (due
+// date), "follow-up" (7 days late), "final" (14 days late), "stalled".
+// Built on how people actually respond: a clear amount and date, one
+// easy action, a choice between paying or naming a date (people keep
+// dates they choose themselves), and a polite way out if it's already
+// paid, so nobody feels accused. Firm when needed, never threatening.
 export function humanEmailRules(details: {
   workDescription?: string;
   dueDateText?: string;
   daysOverdue?: number;
   stage?: string;
   previousSentDates?: string[];
+  amountText?: string;
+  // Override: the writer knows earlier reminders went out (no dates).
+  wroteBefore?: boolean;
 }): string {
   const work = cleanWorkDescription(details.workDescription);
   const due = String(details.dueDateText || '').trim();
   const days = Number(details.daysOverdue || 0);
-  const stage = String(details.stage || 'first');
+  const stage = String(details.stage || (days < 0 ? 'before' : 'first'));
   const sentDates = (details.previousSentDates || []).filter(Boolean);
+  const amount = String(details.amountText || '').trim();
+  const daysLeft = Math.abs(days);
+  // Only say "I wrote before" when an earlier reminder really went out
+  // (a client added late can get a follow-up as the very first email).
+  const wroteBefore = details.wroteBefore ?? sentDates.length > 0;
 
   const stageGuide =
-    stage === 'final'
-      ? 'FINAL reminder: calm and firm. Say clearly that earlier reminders have gone unanswered, give the deadline, and the next step. Still respectful, never rude.'
-      : stage === 'stalled'
-        ? 'The client has gone quiet. Warm and practical: ask what is holding it up, offer to split the payment or have a short call. Do not just demand the full amount again.'
-        : stage === 'follow-up'
-          ? 'FOLLOW-UP: polite but direct. Mention you wrote earlier, and ask for a date by which they will pay.'
-          : 'FIRST reminder: warm and friendly. Assume they simply forgot.';
+    stage === 'before'
+      ? `HEADS-UP (sent ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} BEFORE the due date, nothing is late): light, friendly and short. Just a helpful note that the payment comes due on ${due || 'the due date'}, so they can plan for it. Never say "overdue", "late", "reminder" or "pending". No pressure, no deadline. Close with something like "Thanks in advance".`
+      : stage === 'final'
+        ? `FINAL reminder: calm and firm. ${wroteBefore ? 'Say clearly that earlier reminders have gone unanswered, that' : 'Say clearly that the payment is well overdue, that'} this is your last email about it, and give the deadline. Still respectful, never rude, no threats.`
+        : stage === 'stalled'
+          ? 'The client has gone quiet. Warm and practical: ask what is holding it up, offer to split the payment or have a short call. Do not just demand the full amount again.'
+          : stage === 'follow-up'
+            ? `FOLLOW-UP: polite but direct. ${wroteBefore ? 'Mention you wrote earlier.' : 'Do not claim you wrote earlier.'} Give two easy options: pay this week, or reply with the date it will be paid. Add one polite way out, e.g. "If it has already been sent, just let me know."`
+            : 'FIRST reminder: warm and friendly. Assume they simply forgot. Add one polite way out, e.g. "If it\'s already on its way, just let me know and ignore this."';
+
+  const subjectGuide =
+    stage === 'before'
+      ? `${work ? `"Heads-up: ${work} payment due on ${due || 'Friday'}"` : `"Heads-up: payment due on ${due || 'Friday'}"`} or "Quick note about the upcoming payment"`
+      : stage === 'follow-up' || stage === 'final'
+        ? `include the amount, e.g. "Following up on the ${amount || 'pending'} payment${work ? ` for ${work}` : ''}"${stage === 'final' ? ` or "Last reminder: ${amount || 'pending'} payment${work ? ` for ${work}` : ''}"` : ''}`
+        : work
+          ? `"Payment for ${work}" or "Quick reminder about the ${work} payment"`
+          : '"Quick reminder about the pending payment"';
+
+  const factsLine =
+    stage === 'before'
+      ? `that the ${amount || ''} payment${work ? ` for "${work}"` : ''} is due on ${due || 'the due date'} (in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'})`.replace('the  payment', 'the payment')
+      : `${work ? `that the payment is for "${work}", ` : ''}the amount${due ? `, and the due date (${due})` : ''}${days > 0 ? `, and that it is now ${days} ${days === 1 ? 'day' : 'days'} overdue` : ', and that it is due today'}`;
+
+  const askLine =
+    stage === 'before'
+      ? 'One soft line, e.g. "Just flagging it so it\'s on your radar." No ask for a date.'
+      : stage === 'final'
+        ? 'One clear ask: please clear it by the deadline, or reply today if there is a problem.'
+        : 'One clear ask with two easy options: pay, or reply with the date they can pay. Never more than one question.';
 
   return `
 HOW THE EMAIL MUST READ (very important):
 - It must read like the sender personally wrote it to someone they work with:
   warm, natural, professional, never robotic or like a system notice.
-- Subject: natural and specific, like a person would write it, e.g.
-  ${work ? `"Payment for ${work}" or "Following up on the ${work} payment"` : '"Quick reminder about the pending payment" or "Following up on the payment"'}.
+- Subject: natural and specific, like a person would write it: ${subjectGuide}.
   No "Reminder #2", no ticket-style codes, no ALL CAPS, at most one dash or colon.
 - Structure:
   1. Greeting with the client's first name ("Hi Rahul," or "Dear Rahul,").
   2. One short friendly line (vary it every time).
-  3. The facts in a normal sentence: ${work ? `that the payment is for "${work}", ` : ''}the amount${due ? `, and the due date (${due})` : ''}${days > 0 ? `, and that it is now ${days} ${days === 1 ? 'day' : 'days'} overdue` : ''}.
-  4. One clear, polite ask (when can they pay / please clear it by a date).
+  3. The facts in a normal sentence: ${factsLine}.
+  4. ${askLine}
   5. A helpful line: reply if anything is unclear or they need something from the sender.
   6. A warm closing line and the sign-off.
-- Length: about 70 to 150 words, in 3 or 4 short paragraphs separated by a blank line.
+- Length: ${stage === 'before' ? 'about 50 to 90 words' : 'about 70 to 150 words'}, in 3 or 4 short paragraphs separated by a blank line.
 - ${stageGuide}
 ${sentDates.length ? `- Earlier reminders were sent on: ${sentDates.join(', ')}. You may mention that you wrote before (you may name these dates in a final reminder). Do not invent other dates.` : '- Do not claim any earlier reminder was sent unless told above.'}
 - NEVER write any invoice number, bill number, reference code or "#123", even if one appears anywhere else. Refer to it as "the payment"${work ? ` or "the payment for ${work}"` : ''}.
@@ -404,9 +446,20 @@ export function finalReminderNote(client: {
 FIRM FINAL REMINDER (this is the last reminder before formal steps):
 - State the amount, what it is for (if given), and how many days overdue it is. Never write an invoice number.
 - Give a clear deadline: ${finalDeadlineText()}.
-- Say the next step plainly: if it is not paid by then, the matter moves to formal recovery, which may include a legal notice.
+- Say plainly that this is your last email about it. If it isn't paid (or you don't hear back) by then, you'll call them to sort it out and may need to take formal next steps.
+- Do NOT mention a legal notice, lawyers, court, police or a collection agency.
 - Invite them to reply if there is a problem with the work or the amount.
 ${lateFee ? `- Mention the late fee that was agreed: ${lateFee}. Do not invent any other fee.` : '- Do NOT mention any late fee or extra charge.'}
 ${msmeApplies(client) ? '- Add one calm line: as a Udyam (MSME) registered supplier, under the MSMED Act, 2006, delayed payments carry compound interest at three times the RBI bank rate.' : '- Do NOT mention the MSMED Act or MSME interest.'}
-- Firm and calm. No insults, no shaming, no threats other than the formal step above, no apologizing.`;
+- Firm and calm. No insults, no shaming, no threats, no apologizing.`;
+}
+
+// A heads-up sent BEFORE the due date is not a chase: it doesn't count
+// towards "reminders ignored" (Follow-up, Final, Stalled).
+export function isHeadsUpReminder(r: any): boolean {
+  return r?.kind === 'heads_up' || r?.stage === 'before';
+}
+
+export function chaseReminders<T = any>(history: unknown): T[] {
+  return (Array.isArray(history) ? history : []).filter((r) => !isHeadsUpReminder(r)) as T[];
 }

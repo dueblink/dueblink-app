@@ -72,7 +72,7 @@ const schema = {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web browser',
       description:
-        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends automatic follow-ups on the due date, 3 days after and 7 days after, and shows what to do when a client stops replying. Made for agencies, studios and consultants, in India and worldwide.',
+        'DueBlink tracks which clients still owe you, writes polite payment reminders for WhatsApp and email, sends a friendly heads-up 3 days before the due date and automatic follow-ups on the due date, 7 days after and 14 days after, and shows what to do when a client stops replying. Made for agencies, studios and consultants, in India and worldwide.',
       featureList: [
         'Client and due date tracking dashboard',
         'Today list of who to follow up, and how firmly',
