@@ -944,16 +944,15 @@ return (
                       )}
                 </p>
 
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3" suppressHydrationWarning={true}>Everything in Free, plus</p>
                 <ul className="space-y-4 mb-8 flex-grow" suppressHydrationWarning={true}>
                   {[
-                    "Automatic heads-up, then follow-ups on day 0, 7 and 14",
-                    "Sends from your own Gmail address",
-                    "Option to hide DueBlink branding",
-                    "Blink writes each follow-up for the right stage",
-                    "One-tap edits: shorter, softer, in Hindi",
-                    "Mark paid in one click from your email",
+                    "Automatic follow-ups, even when you're busy",
+                    "Sends from your own Gmail",
+                    "Blink writes and edits every follow-up",
                     "Unlimited AI reminders",
-                    "Priority support"
+                    "Mark paid in one click from your email",
+                    "Hide DueBlink branding"
                   ].map(text => (
                     <li key={text} className="flex items-center gap-3 font-semibold text-slate-700 text-sm" suppressHydrationWarning={true}>
                       <div className="w-5 h-5 rounded-full bg-gradient-to-r from-[#245B92] to-[#20B8BE] flex items-center justify-center" suppressHydrationWarning={true}>

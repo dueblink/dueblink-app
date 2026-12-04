@@ -10,5 +10,5 @@ export const HOME_FAQS: { q: string; a: string }[] = [
   { q: "Does it work with WhatsApp?", a: "Yes. Tap \"Send on WhatsApp\" and WhatsApp opens on your phone with the reminder ready, sent from your own number. DueBlink never sends WhatsApp messages by itself." },
   { q: "Does it work in other languages and currencies?", a: "Yes. Pick English, Hinglish, Hindi or Marathi for each client, and set their currency (₹, $, €, £, AED and more). Your totals are kept separate per currency." },
   { q: "How long until I get paid?", a: "It depends on your client, and DueBlink can't guarantee payment. What it does is make sure every follow-up goes out on time and in the right tone, so your invoices don't get forgotten." },
-  { q: "Is it secure?", a: "Yes. DueBlink never accesses your bank account or payment processor. We only store the invoice and client details you enter." }
+  { q: "Is my data safe?", a: "Yes. Your clients are private to your account: only you can see them, and we never sell or share your data. DueBlink only contacts your clients with the reminders you set up. It never touches your bank account, and Gmail access is send-only. You can delete any client at any time." }
 ];

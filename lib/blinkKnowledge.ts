@@ -74,7 +74,7 @@ TODAY: ${today}
 - Send from your own Gmail: connect Gmail once in Settings (Continue with Google). Automatic reminders then go from the user's own Gmail address, so clients see an email from them and reply straight to them. DueBlink can only send, never read the inbox. Disconnect any time in Settings. Without Gmail, reminders go as "Your name via DueBlink".
 - Hide DueBlink branding: Pro users can turn on "Hide \"Sent with DueBlink\"" in Settings, and the small "Sent with DueBlink" line disappears from their automatic reminder emails.
 - Tap-to-send messages written fresh by AI for each client and stage.
-- One-click payment updates from the summary email, payment tracking and history, priority support.
+- One-click payment updates from the summary email, payment tracking and history.
 
 === PRICES ===
 India (paid in ₹ via Razorpay: UPI, cards and more):
@@ -147,7 +147,8 @@ International (outside India, paid by card via Dodo Payments): $9/month or $89/y
 
 === PRIVACY & SECURITY (page: /privacy) ===
 - DueBlink never sells your personal information.
-- It never accesses your bank account or payment processor; it only stores the invoice and client details you enter.
+- Your clients are private to your account: only you can see them. DueBlink never sells or shares your data, and only contacts your clients with the reminders you set up.
+- It never accesses your bank account or payment processor. Gmail access is send-only. You can delete any client at any time.
 - Card details are handled by the payment provider; DueBlink does not store full card details.
 - Reminder details are sent to an AI provider only to write the reminder you asked for.
 - HTTPS encryption, secure login and cloud infrastructure. You can ask for a copy of your data, update it or delete your account.
