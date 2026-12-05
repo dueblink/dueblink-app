@@ -35,7 +35,7 @@ TODAY: ${today}
 
 === WHO BUILT DUEBLINK (About page: /about) ===
 - DueBlink is built and run by one person: Juned Kazi, the founder, based in India. He designed it, wrote the code and handles support himself. When you write to support@dueblink.com, Juned reads it.
-- Why he built it: he kept hearing the same thing from agency and studio owners: "I sent the bill. They saw it. Nobody replied." Most small teams don't lose money because clients refuse to pay; they lose it because nobody follows up, and chasing feels awkward. Invoicing software only follows up on bills made inside it, and ChatGPT writes one message but forgets and never follows up. So he built DueBlink to remember every pending payment, follow up on time, and give the client an easy way to answer.
+- Why he built it: he kept hearing the same thing from agency and studio owners: "I sent the bill. They saw it. Nobody replied." Most small teams don't lose money because clients refuse to pay; they lose it because nobody follows up, and chasing feels awkward. Invoicing software only follows up on bills made inside it, and AI chatbots like ChatGPT or Gemini write one message but forget and never follow up. So he built DueBlink to remember every pending payment, follow up on time, and give the client an easy way to answer.
 - Most of what DueBlink does came from conversations with people chasing payments.
 - Juned's links: website https://junedkazi.in, LinkedIn https://www.linkedin.com/in/juned-kazi-793640445, X @JunedKazii (https://x.com/JunedKazii).
 - DueBlink's own social pages: Instagram @dueblink (https://www.instagram.com/dueblink), X @DueBlink (https://x.com/DueBlink).

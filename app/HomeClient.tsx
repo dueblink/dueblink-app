@@ -2597,11 +2597,11 @@ export default function LandingPage() {
       <div className="relative max-w-5xl mx-auto space-y-10 sm:space-y-12" suppressHydrationWarning={true}>
         <div className="space-y-2 text-center" suppressHydrationWarning={true}>
           <Layers className="w-8 h-8 text-[#245B92] mx-auto mb-1" suppressHydrationWarning={true} />
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2BB6A8]" suppressHydrationWarning={true}>DueBlink vs invoicing tools vs ChatGPT</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#2BB6A8]" suppressHydrationWarning={true}>DueBlink vs invoicing tools vs AI chatbots</p>
           <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight" suppressHydrationWarning={true}>
             More Than an Invoice Tool.{' '}
             <span className="bg-gradient-to-r from-[#1C2E8F] to-[#2BB6A8] bg-clip-text text-transparent" suppressHydrationWarning={true}>
-              Smarter Than ChatGPT.
+              Smarter Than Any AI Chatbot.
             </span>
           </h2>
           <p className="text-sm sm:text-base text-slate-500 font-medium max-w-2xl mx-auto px-2" suppressHydrationWarning={true}>
@@ -2646,7 +2646,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 px-2.5 py-2" suppressHydrationWarning={true}>
                     <CompareMark s={row.gpt.s} small />
-                    <p className="text-[11px] text-slate-500 font-medium leading-snug" suppressHydrationWarning={true}><span className="block font-bold text-slate-600">ChatGPT</span>{row.gpt.t}</p>
+                    <p className="text-[11px] text-slate-500 font-medium leading-snug" suppressHydrationWarning={true}><span className="block font-bold text-slate-600">AI chatbots</span>{row.gpt.t}</p>
                   </div>
                 </div>
               </motion.div>
@@ -2665,7 +2665,7 @@ export default function LandingPage() {
             <div className="h-full w-full rounded-[22px] bg-gradient-to-b from-white to-teal-50/50" />
           </div>
 
-          <div className="relative grid grid-cols-[36%_24%_20%_20%]" role="table" aria-label="DueBlink compared with invoicing tools and ChatGPT" suppressHydrationWarning={true}>
+          <div className="relative grid grid-cols-[36%_24%_20%_20%]" role="table" aria-label="DueBlink compared with invoicing tools and AI chatbots like ChatGPT" suppressHydrationWarning={true}>
             {/* Header */}
             <div className="p-4" role="columnheader" suppressHydrationWarning={true} />
             <div className="pt-6 pb-4 px-3 text-center" role="columnheader" suppressHydrationWarning={true}>
@@ -2678,7 +2678,8 @@ export default function LandingPage() {
             </div>
             <div className="pt-6 pb-4 px-3 text-center flex flex-col items-center justify-end" role="columnheader" suppressHydrationWarning={true}>
               <Bot className="w-5 h-5 text-slate-400 mb-1.5" />
-              <p className="text-[11px] font-black uppercase tracking-wider text-slate-500" suppressHydrationWarning={true}>ChatGPT</p>
+              <p className="text-[11px] font-black uppercase tracking-wider text-slate-500" suppressHydrationWarning={true}>AI chatbots</p>
+              <p className="text-[10px] font-medium text-slate-400 mt-0.5" suppressHydrationWarning={true}>ChatGPT, Gemini, Claude</p>
             </div>
 
             {/* Rows */}

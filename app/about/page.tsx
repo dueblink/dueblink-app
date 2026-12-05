@@ -306,7 +306,7 @@ export default function AboutPage() {
                 Most of them don&apos;t lose money because clients refuse to pay. They lose it because nobody follows up. The work is done, the bill goes out, the client goes quiet, and chasing feels awkward. So reminders go out late, or not at all.
               </p>
               <p>
-                The tools didn&apos;t fit. Invoicing software only follows up on bills made inside it, and most small teams send bills from Word, PDF or WhatsApp. ChatGPT can write one polite message, but it forgets the next day and never follows up on its own.
+                The tools didn&apos;t fit. Invoicing software only follows up on bills made inside it, and most small teams send bills from Word, PDF or WhatsApp. AI chatbots like ChatGPT can write one polite message, but they forget the next day and never follow up on their own.
               </p>
               <p>
                 So I built DueBlink: a simple place that remembers every pending payment, tells you who to chase today, follows up on time, and gives your client an easy way to answer instead of ignoring you.
