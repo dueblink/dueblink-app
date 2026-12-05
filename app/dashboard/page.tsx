@@ -660,6 +660,12 @@ export default function DashboardPage() {
     const last = String(c.lastAutomatedReminderStage || '');
     if (last === 'final') return 'All automatic reminders sent';
 
+    // Same pauses as the reminder job: the client said "already paid"
+    // or "problem" (waits for you), or promised a date (waits till then).
+    if (c.followUpHold === 'paid' || c.followUpHold === 'issue') {
+      return 'Paused until you check the client\'s reply';
+    }
+
     const [dy, dm, dd] = String(c.dueDate || '').substring(0, 10).split('-').map(Number);
     if (!dy || !dm || !dd) return '';
     const dueUtc = Date.UTC(dy, dm - 1, dd);
@@ -684,12 +690,21 @@ export default function DashboardPage() {
       lastSentUtc = Date.UTC(t[0], t[1] - 1, t[2]);
     }
 
-    for (let i = 0; i <= 21; i++) {
+    // Promised date: nothing goes out until the day after it.
+    let holdUtc: number | null = null;
+    if (c.followUpHold === 'promise' && c.holdUntil) {
+      const [hy, hm, hd] = String(c.holdUntil).substring(0, 10).split('-').map(Number);
+      if (hy && hm && hd) holdUtc = Date.UTC(hy, hm - 1, hd);
+    }
+
+    // Look far enough ahead for a promised date a few weeks away.
+    for (let i = 0; i <= 90; i++) {
       const dayUtc = todayUtc + i * DAY;
       const daysLate = Math.round((dayUtc - dueUtc) / DAY);
       const stage = daysLate >= 14 ? 'final' : daysLate >= 7 ? 'follow-up' : daysLate >= 0 ? 'first' : daysLate >= -3 && daysLate <= -2 ? 'before' : '';
       if (!stage || STAGE_ORDER[stage] <= (STAGE_ORDER[last] || 0)) continue;
       if (lastSentUtc !== null && (dayUtc - lastSentUtc) / DAY < 2) continue;
+      if (holdUtc !== null && dayUtc <= holdUtc) continue;
 
       const when =
         i === 0 ? 'today' : i === 1 ? 'tomorrow'
@@ -1812,7 +1827,7 @@ export default function DashboardPage() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveTab('settings')} 
-                className={`relative py-2 px-3 transition-colors duration-150 cursor-pointer font-bold group ${activeTab === 'settings' ? 'text-[#245B92]' : 'text-slate-600 hover:text-[#245B92]'}`}
+                className={`relative py-2 px-3 whitespace-nowrap transition-colors duration-150 cursor-pointer font-bold group ${activeTab === 'settings' ? 'text-[#245B92]' : 'text-slate-600 hover:text-[#245B92]'}`}
                 suppressHydrationWarning={true}
               >
                 <span suppressHydrationWarning={true}>Account & Settings</span>

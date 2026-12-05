@@ -76,14 +76,15 @@ export default function AddClientModal({
         name: clientToEdit.name || '',
         company: clientToEdit.company || '',
         email: clientToEdit.email || '',
-        whatsapp: clientToEdit.whatsapp || '',
-        amount: clientToEdit.amount || '',
+        // Always text, even if an older record saved a number.
+        whatsapp: String(clientToEdit.whatsapp ?? ''),
+        amount: String(clientToEdit.amount ?? ''),
         dueDate: clientToEdit.dueDate || '',
         workDescription: clientToEdit.workDescription || '',
         paymentLink: clientToEdit.paymentLink || '',
         language: normalizeLanguage(clientToEdit.language),
         currency: normalizeCurrencyCode(clientToEdit.currency),
-        lateFee: clientToEdit.lateFee || ''
+        lateFee: String(clientToEdit.lateFee ?? '')
       });
       setAutomatedReminders(clientToEdit.automatedReminders || false);
       setMsmeRegistered(clientToEdit.msmeRegistered === true);

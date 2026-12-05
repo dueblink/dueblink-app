@@ -275,7 +275,7 @@ export default function AutomatedRemindersPage() {
           </div>
 
           <div className="max-w-2xl mx-auto bg-white border border-[#20B8BE]/20 rounded-2xl p-4 text-xs font-medium text-slate-600 shadow-3xs">
-            <strong className="text-[#0F172A]">Example:</strong> If a due date is August 20, reminders are scheduled for August 20, August 23, and August 27.
+            <strong className="text-[#0F172A]">Example:</strong> If a due date is August 20, the heads-up goes on August 17, then reminders on August 20, August 27 and September 3.
           </div>
         </div>
       </section>
