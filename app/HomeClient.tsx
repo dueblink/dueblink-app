@@ -1626,7 +1626,7 @@ export default function LandingPage() {
           {[
         { icon: <Users className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "01", label: "Add the invoice", desc: "Client, amount and due date. Works with invoices you already send, made anywhere." },
         { icon: <Sparkles className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "02", label: "Send the reminder", desc: "DueBlink writes it. Send by WhatsApp or email in one tap." },
-        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "Follow-ups go out on the due date, day 7 and day 14 (plus a friendly heads-up 3 days before), firmer each time. Your client can reply in one tap: pay, or promise a date. Still no reply? DueBlink tells you the next step." }
+        { icon: <Target className="w-5 h-5 text-white" suppressHydrationWarning={true} />, step: "03", label: "DueBlink follows up", desc: "Reminders go out on time, a little firmer each time. Your client can pay or promise a date in one tap." }
           ].map((item, idx) => (
         <motion.div 
           key={idx}
@@ -1676,6 +1676,26 @@ export default function LandingPage() {
       </div>
 
       <div className="max-w-5xl mx-auto space-y-6" suppressHydrationWarning={true}>
+            {/* Features first, so "Features" in the menu lands on them; the dashboard preview follows. */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left" suppressHydrationWarning={true}>
+        {[
+          { title: "Automatic reminders (Pro)", desc: "A heads-up 3 days before, then on the due date, day 7 and day 14.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "From your own Gmail (Pro)", desc: "Automatic reminders go from your Gmail address, so clients see an email from you.", icon: <Mail className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Client answers in one tap", desc: "Pay, promise a date, or report a problem. Reminders pause on their own.", icon: <MessageCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "Today list", desc: "Who to follow up today, and how firmly.", icon: <CalendarClock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
+          { title: "When clients go quiet", desc: "A clear plan: call, split the payment, or send a final notice.", icon: <Hourglass className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
+        ].map((point, pIdx) => (
+          <div key={pIdx} className="bg-white border border-slate-200/60 rounded-xl p-4 flex items-start gap-3" suppressHydrationWarning={true}>
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#245B92]/10" suppressHydrationWarning={true}>{point.icon}</div>
+            <div className="space-y-0.5" suppressHydrationWarning={true}>
+              <p className="text-sm font-bold text-[#0F172A]" suppressHydrationWarning={true}>{point.title}</p>
+              <p className="text-xs text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{point.desc}</p>
+            </div>
+          </div>
+        ))}
+            </div>
+
         <motion.div 
           initial="hidden"
           whileInView="visible"
@@ -1761,24 +1781,6 @@ export default function LandingPage() {
         <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex items-center justify-center gap-2" suppressHydrationWarning={true}><Check className="w-4 h-4 text-teal-500" suppressHydrationWarning={true} /> No forgotten follow-ups.</div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-left" suppressHydrationWarning={true}>
-        {[
-          { title: "Automatic reminders (Pro)", desc: "A heads-up 3 days before, then on the due date, day 7 and day 14.", icon: <Clock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Blink writer (Pro)", desc: "Writes each follow-up for the right stage. Shorter, softer or in Hindi in one tap.", icon: <Bot className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "From your own Gmail (Pro)", desc: "Automatic reminders go from your Gmail address, so clients see an email from you.", icon: <Mail className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Client answers in one tap", desc: "Pay, promise a date, or report a problem. Reminders pause on their own.", icon: <MessageCircle className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "Today list", desc: "Who to follow up today, and how firmly.", icon: <CalendarClock className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> },
-          { title: "When clients go quiet", desc: "A clear plan: call, split the payment, or send a final notice.", icon: <Hourglass className="w-4 h-4 text-[#245B92]" suppressHydrationWarning={true} /> }
-        ].map((point, pIdx) => (
-          <div key={pIdx} className="bg-white border border-slate-200/60 rounded-xl p-4 flex items-start gap-3" suppressHydrationWarning={true}>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#245B92]/10" suppressHydrationWarning={true}>{point.icon}</div>
-            <div className="space-y-0.5" suppressHydrationWarning={true}>
-              <p className="text-sm font-bold text-[#0F172A]" suppressHydrationWarning={true}>{point.title}</p>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed" suppressHydrationWarning={true}>{point.desc}</p>
-            </div>
-          </div>
-        ))}
-            </div>
         </motion.div>
       </div>
   </div>
