@@ -14,7 +14,7 @@ import { track, trackOnce } from '@/lib/track';
 import FloatingRobot from '@/components/FloatingRobot';
 import SeasonalBanner from '@/components/SeasonalBanner';
 import AddClientModal from '@/components/AddClientModal';
-import InstallAppCard from '@/components/InstallAppCard';
+import InstallAppCard, { InstallAppSettings } from '@/components/InstallAppCard';
 
 function CustomSelectDropdown({ 
   value, 
@@ -3049,6 +3049,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <Mail className="text-[#245B92]" size={20} />
                 <h3 className="text-base sm:text-lg font-black text-slate-900">Send reminders from your Gmail</h3>
+                {!isPro && <span className="text-[10px] font-bold text-[#245B92] bg-[#EEF4FA] px-2 py-0.5 rounded-full">PRO</span>}
               </div>
               <p className="text-sm text-slate-600 font-medium leading-relaxed">
                 Automatic reminders go from your own Gmail, so clients see an email from you. DueBlink can only send. It never reads your inbox.
@@ -3088,7 +3089,9 @@ export default function DashboardPage() {
               ) : (
                 <button
                   type="button"
-                  onClick={connectGmail}
+                  // Gmail is only used by automatic reminders (Pro), so free
+                  // users see the upgrade popup instead of connecting.
+                  onClick={isPro ? connectGmail : () => setUpgradeModalOpen(true)}
                   disabled={gmailBusy !== ''}
                   className="inline-flex items-center gap-2.5 h-10 px-4 rounded-full border border-[#747775] bg-white text-sm font-semibold text-[#1f1f1f] hover:bg-slate-50 transition cursor-pointer disabled:opacity-60"
                 >
@@ -3102,7 +3105,8 @@ export default function DashboardPage() {
               {gmailNotice && (
                 <p className={`text-xs font-bold ${gmailNotice.tone === 'good' ? 'text-teal-700' : 'text-rose-600'}`}>{gmailNotice.text}</p>
               )}
-              {!gmail.connected && (
+              {/* Free users get no automatic reminders, so this line is Pro-only. */}
+              {isPro && !gmail.connected && (
                 <p className="text-[11px] text-slate-400 font-medium">Not connected? Reminders still go out as &ldquo;Your name via DueBlink&rdquo;, and replies reach your email.</p>
               )}
 
@@ -3271,6 +3275,9 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
+
+            {/* Install as an app: always here, even after the dashboard card is closed */}
+            <InstallAppSettings />
 
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">

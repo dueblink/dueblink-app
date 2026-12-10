@@ -150,3 +150,103 @@ export default function InstallAppCard() {
     </div>
   );
 }
+
+// ============================================================
+// "INSTALL THE APP" IN SETTINGS (every device, never dismissed)
+// ============================================================
+// The dashboard card can be closed with ✕; this one always stays,
+// so people can still find "Install app" later.
+// - Installed: says so.
+// - Android / Chrome / Edge with the install signal: Install button.
+// - iPhone / iPad: the 2 Safari steps.
+// - Anything else: short instructions for a phone or a computer.
+// ============================================================
+export function InstallAppSettings() {
+  const [mode, setMode] = useState<'loading' | 'installed' | 'prompt' | 'ios' | 'manual'>('loading');
+
+  useEffect(() => {
+    if (isInstalled()) {
+      setMode('installed');
+      return;
+    }
+    if (isIOS()) {
+      setMode('ios');
+      return;
+    }
+    const check = () => setMode(window.__dueblinkInstallPrompt ? 'prompt' : 'manual');
+    const done = () => setMode('installed');
+    check();
+    window.addEventListener('dueblink-install-ready', check);
+    window.addEventListener('dueblink-installed', done);
+    return () => {
+      window.removeEventListener('dueblink-install-ready', check);
+      window.removeEventListener('dueblink-installed', done);
+    };
+  }, []);
+
+  const install = async () => {
+    const promptEvent = window.__dueblinkInstallPrompt;
+    if (!promptEvent) return;
+    track('install_click', { from: 'settings' });
+    try {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      window.__dueblinkInstallPrompt = undefined;
+      setMode(choice?.outcome === 'accepted' ? 'installed' : 'manual');
+    } catch {
+      setMode('manual');
+    }
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-xs space-y-4" suppressHydrationWarning={true}>
+      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <Image src="/icon-192.png" alt="" width={24} height={24} className="w-6 h-6 shrink-0" />
+        <h3 className="text-base sm:text-lg font-black text-slate-900">Install the DueBlink app</h3>
+      </div>
+      <p className="text-sm text-slate-600 font-medium leading-relaxed">
+        Open your Today list in one tap, like any other app. No app store needed.
+      </p>
+
+      {mode === 'installed' && (
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+          {'●'} Installed on this device
+        </p>
+      )}
+
+      {mode === 'prompt' && (
+        <button
+          type="button"
+          onClick={install}
+          className="inline-flex items-center gap-2 text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-xs transition hover:opacity-90 cursor-pointer"
+          style={{ background: 'linear-gradient(to right, #245B92, #20B8BE)' }}
+        >
+          <Download size={16} /> Install app
+        </button>
+      )}
+
+      {mode === 'ios' && (
+        <ol className="space-y-2 text-xs text-slate-700 font-medium bg-slate-50 rounded-xl p-3">
+          <li className="flex items-center gap-2">
+            <span className="w-5 h-5 shrink-0 rounded-full bg-[#245B92] text-white text-[11px] font-black flex items-center justify-center">1</span>
+            <span>
+              In Safari, tap the Share button <Share size={14} className="inline -mt-0.5 text-[#245B92]" aria-label="Share" />
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="w-5 h-5 shrink-0 rounded-full bg-[#245B92] text-white text-[11px] font-black flex items-center justify-center">2</span>
+            <span>Tap <b className="text-slate-900">Add to Home Screen</b>, then <b className="text-slate-900">Add</b></span>
+          </li>
+        </ol>
+      )}
+
+      {mode === 'manual' && (
+        <ul className="space-y-1.5 text-xs text-slate-600 font-medium">
+          <li><b className="text-slate-900">Android:</b> open dueblink.com in Chrome, tap ⋮ and choose <b className="text-slate-900">Install app</b>.</li>
+          <li><b className="text-slate-900">iPhone:</b> open dueblink.com in Safari, tap Share, then <b className="text-slate-900">Add to Home Screen</b>.</li>
+          <li><b className="text-slate-900">Computer:</b> in Chrome or Edge, click the install icon at the right of the address bar.</li>
+        </ul>
+      )}
+    </div>
+  );
+}
