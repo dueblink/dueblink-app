@@ -508,7 +508,8 @@ ${reminder.sms_text || ''}
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const attemptResult = await generateObject({
-        model: openai('gpt-4o-mini'),
+        model: openai('gpt-6-luna'),
+        providerOptions: { openai: { reasoningEffort: 'none' } },
 
         // Slightly higher creativity for more natural variation.
         // Bump it further on retries so a stubbornly similar model

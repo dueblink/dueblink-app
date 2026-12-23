@@ -148,7 +148,8 @@ Return only email_subject and email_body.
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await generateObject({
-      model: openai("gpt-4o-mini"),
+      model: openai("gpt-6-luna"),
+      providerOptions: { openai: { reasoningEffort: 'none' } },
       temperature: attempt === 0 ? 0.85 : 0.95,
       schema: z.object({
         email_subject: z.string(),

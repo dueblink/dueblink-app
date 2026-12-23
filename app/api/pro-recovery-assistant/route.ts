@@ -976,7 +976,8 @@ The escalation stage has already been computed: "${singleEscalation.stage}". Wri
 
     // 4. Execute streamText call using Vercel AI SDK with OpenAI model
     const result = await streamText({
-      model: openai('gpt-4o-mini'),
+      model: openai('gpt-6-luna'),
+      providerOptions: { openai: { reasoningEffort: 'none' } },
       system: systemPrompt,
       prompt: userPrompt,
       temperature: 0.2,

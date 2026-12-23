@@ -113,7 +113,8 @@ export async function POST(req: Request) {
 
     // 3. Ask the AI and stream the answer back word by word.
     const result = await streamText({
-      model: openai('gpt-4o-mini'),
+      model: openai('gpt-6-luna'),
+      providerOptions: { openai: { reasoningEffort: 'none' } },
       system: systemPrompt(),
       messages,
       temperature: 0.5,
